@@ -134,6 +134,17 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .clip-view{flex:1;display:flex;min-height:0;min-width:0}
 .clip-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 16px;overflow-y:auto}
 .clip-builder{flex:none;display:flex;flex-direction:column;gap:8px}
+.clip-guide{font-size:12px;color:var(--muted);line-height:1.6}
+.clip-guide b{color:var(--accent);font-weight:700}
+.clip-source-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:1;min-width:0}
+.clip-source-chip{flex:none;max-width:250px;background:#1a2130;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.clip-source-chip.active{border-color:var(--accent);color:var(--accent);background:#242836;font-weight:700}
+.clip-range-readout{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.5;min-height:18px}
+.clip-main .track{overflow:visible;height:30px;margin-top:8px;margin-bottom:8px}
+.range-handle{display:none;position:absolute;top:-3px;bottom:-3px;width:34px;margin-left:-17px;z-index:5;cursor:ew-resize;touch-action:none;align-items:center;justify-content:center;outline:none}
+.range-handle.on{display:flex}
+.range-handle i{font-style:normal;display:flex;align-items:center;justify-content:center;width:22px;height:34px;border-radius:7px;background:var(--accent);color:#1a1305;font-size:11px;font-weight:800;border:2px solid #0f1218;box-shadow:0 2px 8px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;pointer-events:none}
+.range-handle:focus-visible i,.range-handle.dragging i{background:#ffd77a;box-shadow:0 0 0 3px rgba(232,180,74,.35)}
 .clip-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .clip-field{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
 .clip-field select,.clip-field input.tc{background:#0f131c;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
@@ -274,9 +285,9 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     <section id="viewDual" class="dual-view" hidden>
       <div class="dual-toolbar">
         <label>第一视角<select id="dualFirstSel"></select></label>
-        <button id="dualFirstClipBtn" type="button" class="btn small dual-clip-btn" title="从第一视角回放截取片段，去片段批注界面批注">✂ 选片段</button>
+        <button id="dualFirstClipBtn" type="button" class="btn small dual-clip-btn" title="从第一视角当前画面开始，预选 3 秒片段；进去后可拖圆点改任意时段">✂ 选片段</button>
         <label>全局回放<select id="dualGlobalSel"></select></label>
-        <button id="dualGlobalClipBtn" type="button" class="btn small dual-clip-btn" title="从全局回放截取片段，去片段批注界面批注">✂ 选片段</button>
+        <button id="dualGlobalClipBtn" type="button" class="btn small dual-clip-btn" title="从全局回放当前画面开始，预选 3 秒片段；进去后可拖圆点改任意时段">✂ 选片段</button>
         <button id="dualImportBtn" type="button" class="btn small">＋ 导入视频</button>
         <span id="dualHint"></span>
       </div>
@@ -303,11 +314,15 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     <section id="viewClip" class="clip-view" hidden>
       <div class="clip-main">
         <div class="clip-builder">
+          <div class="clip-guide"><b>① 选视频</b> → <b>② 拖两个圆点选起止</b>（或直接改时间）→ <b>③ 插入片段</b>后在右侧批注</div>
           <div class="clip-row">
-            <label class="clip-field">素材<select id="clipSourceSel"></select></label>
+            <select id="clipSourceSel" hidden aria-hidden="true" tabindex="-1"></select>
+            <div id="clipSourceChips" class="clip-source-chips"></div>
+          </div>
+          <div class="clip-row">
             <label class="clip-field">起点<input id="clipStartInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
             <label class="clip-field">终点<input id="clipEndInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
-            <button id="clipInsertBtn" type="button" class="btn primary small">＋ 插入片段</button>
+            <button id="clipInsertBtn" type="button" class="btn primary small">＋ 插入片段并批注</button>
             <button id="clipPreviewBtn" type="button" class="btn small" title="只在所选时段内播放">▶ 播选段</button>
           </div>
           <div class="clip-row">
@@ -316,13 +331,16 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
             <label class="clip-field"><input type="checkbox" id="clipLoopCheck" checked> 循环所选时段</label>
             <span id="clipHint" class="clip-hint"></span>
           </div>
+          <div id="clipRangeReadout" class="clip-range-readout">先选视频：拖下面两个圆点选起止，或直接改上面的时间</div>
         </div>
         <div id="clipViewer" class="viewer clip-viewer"></div>
         <div id="clipTimelineWrap" class="timeline-wrap hidden">
-          <div id="clipTrack" class="track">
+          <div id="clipTrack" class="track" title="点轨道跳转；拖动两个圆点选起止">
             <div id="clipRangeBand" class="range-band"></div>
             <div id="clipProgress" class="progress"></div>
             <div id="clipMarkers"></div>
+            <div id="clipHandleStart" class="range-handle" role="slider" aria-label="片段起点" tabindex="0"><i>起</i></div>
+            <div id="clipHandleEnd" class="range-handle" role="slider" aria-label="片段终点" tabindex="0"><i>终</i></div>
           </div>
           <div id="clipTimeLabel" class="time-label">00:00 / 00:00</div>
         </div>
@@ -1038,6 +1056,8 @@ function updateClipUI() {
     $('#clipTimeLabel').textContent = '00:00 / 00:00';
     $('#clipProgress').style.width = '0%';
     $('#clipRangeBand').style.display = 'none';
+    $('#clipHandleStart').classList.remove('on');
+    $('#clipHandleEnd').classList.remove('on');
     if (mode === 'clip') $('#noteTarget').textContent = '先插入片段';
     return;
   }
@@ -1047,11 +1067,36 @@ function updateClipUI() {
   $('#clipTimeLabel').textContent = fmt(cur) + ' / ' + fmt(d);
   $('#clipProgress').style.width = (d > 0 ? Math.min(100, (cur / d) * 100) : 0) + '%';
   const band = $('#clipRangeBand');
+  const hs = $('#clipHandleStart'), he = $('#clipHandleEnd');
+  const pct = (t) => Math.min(100, Math.max(0, (t / d) * 100)) + '%';
   if (clipSel.start != null && clipSel.end != null && clipSel.end > clipSel.start && d > 0) {
     band.style.display = 'block';
-    band.style.left = Math.min(100, Math.max(0, (clipSel.start / d) * 100)) + '%';
+    band.style.left = pct(clipSel.start);
     band.style.width = Math.min(100, Math.max(0, ((clipSel.end - clipSel.start) / d) * 100)) + '%';
-  } else band.style.display = 'none';
+    hs.classList.add('on'); he.classList.add('on');
+    hs.style.left = pct(clipSel.start); he.style.left = pct(clipSel.end);
+    hs.setAttribute('aria-valuemin', '0'); hs.setAttribute('aria-valuemax', d.toFixed(1));
+    he.setAttribute('aria-valuemin', '0'); he.setAttribute('aria-valuemax', d.toFixed(1));
+    hs.setAttribute('aria-valuenow', clipSel.start.toFixed(1));
+    he.setAttribute('aria-valuenow', clipSel.end.toFixed(1));
+    hs.setAttribute('aria-valuetext', '起点 ' + fmtTimecode(clipSel.start));
+    he.setAttribute('aria-valuetext', '终点 ' + fmtTimecode(clipSel.end));
+  } else {
+    band.style.display = 'none';
+    hs.classList.remove('on'); he.classList.remove('on');
+  }
+  const ro = $('#clipRangeReadout');
+  if (ro) {
+    if (clipSel.start != null && clipSel.end != null && clipSel.end > clipSel.start) {
+      ro.textContent = '已选时段：' + fmtTimecode(clipSel.start) + ' → ' + fmtTimecode(clipSel.end) +
+        '（时长 ' + fmt(clipSel.end - clipSel.start) + '）' +
+        (activeClipId ? ' · 当前片段' : ' · 拖两个圆点可微调，或直接改上面的时间');
+    } else if (clipSel.start != null) {
+      ro.textContent = '起点 ' + fmtTimecode(clipSel.start) + '：再定终点（拖「终」圆点，或点「取当前为终点」）';
+    } else {
+      ro.textContent = '先定起点和终点：拖下面两个圆点，或直接输入上面的时间';
+    }
+  }
   if (mode === 'clip') {
     const ac = activeClip();
     if (ac) {
@@ -1148,11 +1193,11 @@ function renderClipHint() {
   const ac = activeClip();
   if (ac) { el.textContent = '当前片段：' + (ac.title || '片段') + '（已插入，可在右侧批注）'; return; }
   const s = clipSel.start, e = clipSel.end;
-  if (s == null && e == null) { el.textContent = '暂停到合适位置，点「取当前为起点」和「取当前为终点」'; return; }
-  if (s == null) { el.textContent = '还差起点：暂停到合适位置，点「取当前为起点」'; return; }
-  if (e == null) { el.textContent = '起点 ' + fmtTimecode(s) + '，播到终点后点「取当前为终点」'; return; }
+  if (s == null && e == null) { el.textContent = '拖下面两个圆点选起止，或播放到位置点「取当前为起点」「取当前为终点」'; return; }
+  if (s == null) { el.textContent = '还差起点：拖「起」圆点，或点「取当前为起点」'; return; }
+  if (e == null) { el.textContent = '起点 ' + fmtTimecode(s) + '：再拖「终」圆点，或点「取当前为终点」'; return; }
   if (!(e > s)) { el.textContent = '终点要大于起点'; return; }
-  el.textContent = '已选 ' + fmtTimecode(s) + '–' + fmtTimecode(e) + '，点「＋ 插入片段」后就能批注';
+  el.textContent = '选好了：点「＋ 插入片段并批注」即可批注';
 }
 function renderClipViewer() {
   const m = currentMatch();
@@ -1176,6 +1221,16 @@ function renderClipViewer() {
     const apply = () => {
       if (clipVideoEl !== v) return;
       clipDur = Number.isFinite(v.duration) ? v.duration : 0;
+      if (clipDur > 0 && clipSel.end == null) {
+        // 刚打开或刚换视频：先给一个可拖动的默认选区（从起点往后 3 秒，最多到片尾）
+        if (clipSel.start == null) clipSel.start = 0;
+        if (clipSel.start >= clipDur - 0.05) clipSel.start = Math.max(0, Math.round((clipDur - 0.5) * 10) / 10);
+        let en = Math.min(clipDur, clipSel.start + 3);
+        if (en <= clipSel.start) en = Math.min(clipDur, clipSel.start + 0.1);
+        clipSel.end = Math.round(en * 10) / 10;
+        syncClipRangeInputs();
+        renderClipHint();
+      }
       if (clipSel.start != null) { try { v.currentTime = clipSel.start; } catch (e) {} }
       updateClipUI();
       renderClipMarkers();
@@ -1216,6 +1271,31 @@ function renderClipViewer() {
   clipVideoEl = v;
   updateClipUI();
 }
+function renderClipSourceChips(m, vids) {
+  const box = $('#clipSourceChips');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!m || !vids.length) {
+    const sp = document.createElement('span');
+    sp.className = 'empty-tip';
+    sp.textContent = '还没有视频素材：点右上角「导入录屏/照片」';
+    box.appendChild(sp);
+    return;
+  }
+  vids.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'clip-source-chip' + (clipSel.sourceId === v.id ? ' active' : '');
+    let label = '视频 ' + (i + 1);
+    if (m.dual && v.id === m.dual.firstId) label = '第一视角';
+    else if (m.dual && v.id === m.dual.globalId) label = '全局回放';
+    b.textContent = label + ' · ' + v.name;
+    b.title = '点这里选任意一个视频：' + v.name;
+    b.setAttribute('aria-pressed', clipSel.sourceId === v.id ? 'true' : 'false');
+    b.addEventListener('click', () => chooseClipSource(v.id));
+    box.appendChild(b);
+  });
+}
 function renderClip() {
   const m = currentMatch();
   const ac = activeClip();
@@ -1240,6 +1320,7 @@ function renderClip() {
     }
     sel.value = clipSel.sourceId;
   }
+  renderClipSourceChips(m, vids);
   $('#clipStartInput').value = clipSel.start != null ? fmtTimecode(clipSel.start) : '';
   $('#clipEndInput').value = clipSel.end != null ? fmtTimecode(clipSel.end) : '';
   renderClipList();
@@ -1364,13 +1445,129 @@ function clipFromDual(role) {
   let ct = v.currentTime || 0;
   if (d > 0) ct = Math.min(ct, d);
   ct = Math.max(0, Math.round(ct * 10) / 10);
+  let en = null;
+  if (d > 0) {
+    const dd = Math.round(d * 10) / 10;
+    if (ct >= dd - 0.2) ct = Math.max(0, Math.round((dd - 3) * 10) / 10);
+    en = Math.min(dd, Math.round((ct + 3) * 10) / 10);
+    if (en <= ct) { ct = Math.max(0, Math.round((dd - 0.5) * 10) / 10); en = dd; }
+  }
   setMode('clip');
   activeClipId = null;
-  clipSel = { sourceId: media.id, start: ct, end: null };
+  clipSel = { sourceId: media.id, start: ct, end: en };
   clipBuiltKey = '';
   renderAll();
   if (clipVideoEl) { try { clipVideoEl.currentTime = ct; } catch (e) {} }
   updateClipUI();
+}
+function syncClipRangeInputs() {
+  $('#clipStartInput').value = clipSel.start != null ? fmtTimecode(clipSel.start) : '';
+  $('#clipEndInput').value = clipSel.end != null ? fmtTimecode(clipSel.end) : '';
+}
+function chooseClipSource(id) {
+  const m = currentMatch();
+  if (!m || !id) return;
+  const media = m.media.find((x) => x.id === id && x.kind === 'video');
+  if (!media) return;
+  if (id === clipSel.sourceId && activeClipId === null) return;
+  activeClipId = null;
+  if (id === clipSel.sourceId && clipDur > 0) {
+    clipSel = { sourceId: id, start: 0, end: Math.round(Math.min(clipDur, 3) * 10) / 10 };
+  } else {
+    clipSel = { sourceId: id, start: 0, end: null };
+  }
+  renderAll();
+  if (clipVideoEl) { try { clipVideoEl.currentTime = clipSel.start || 0; } catch (e) {} }
+  updateClipUI();
+}
+function applyClipHandleTime(which, t) {
+  const d = clipDur || (clipVideoEl && Number.isFinite(clipVideoEl.duration) ? clipVideoEl.duration : 0);
+  if (!(d > 0)) return false;
+  const minGap = 0.1;
+  t = Math.round(Math.max(0, Math.min(d, t)) * 10) / 10;
+  if (which === 'start') {
+    const upper = clipSel.end != null ? clipSel.end - minGap : d;
+    clipSel.start = Math.round(Math.max(0, Math.min(upper, t)) * 10) / 10;
+  } else {
+    const lower = clipSel.start != null ? clipSel.start + minGap : 0;
+    clipSel.end = Math.round(Math.min(d, Math.max(lower, t)) * 10) / 10;
+  }
+  activeClipId = null;
+  syncClipRangeInputs();
+  updateClipUI();
+  renderClipHint();
+  return true;
+}
+function nudgeClipHandle(which, delta) {
+  if (which === 'start') {
+    if (clipSel.start == null) return;
+    applyClipHandleTime('start', clipSel.start + delta);
+  } else {
+    if (clipSel.end == null) return;
+    applyClipHandleTime('end', clipSel.end + delta);
+  }
+}
+function setupClipRangeHandles() {
+  const track = $('#clipTrack'), hs = $('#clipHandleStart'), he = $('#clipHandleEnd');
+  if (!track || !hs || !he) return;
+  const timeFromX = (clientX) => {
+    const d = clipDur || (clipVideoEl && Number.isFinite(clipVideoEl.duration) ? clipVideoEl.duration : 0);
+    const r = track.getBoundingClientRect();
+    if (!(d > 0) || r.width <= 0) return null;
+    return Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * d;
+  };
+  const beginDrag = (which, e) => {
+    if (e.button != null && e.button !== 0) return;
+    if (!clipVideoEl) return;
+    const d = clipDur || (Number.isFinite(clipVideoEl.duration) ? clipVideoEl.duration : 0);
+    if (!(d > 0)) return;
+    if (clipSel.start == null) clipSel.start = 0;
+    if (clipSel.end == null) clipSel.end = Math.round(Math.min(d, clipSel.start + 3) * 10) / 10;
+    if (clipSel.end <= clipSel.start) clipSel.end = Math.round(Math.min(d, clipSel.start + 0.1) * 10) / 10;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = which === 'start' ? hs : he;
+    el.classList.add('dragging');
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    const move = (ev) => {
+      const t = timeFromX(ev.clientX);
+      if (t == null) return;
+      applyClipHandleTime(which, t);
+    };
+    const finish = (ev) => {
+      el.classList.remove('dragging');
+      try { el.releasePointerCapture(ev.pointerId); } catch (err) {}
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', finish);
+      el.removeEventListener('pointercancel', finish);
+      renderAll();
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', finish);
+  };
+  hs.addEventListener('pointerdown', (e) => beginDrag('start', e));
+  he.addEventListener('pointerdown', (e) => beginDrag('end', e));
+  // 键盘：左右键 0.1 秒，Shift+左右键 1 秒
+  hs.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    nudgeClipHandle('start', (e.shiftKey ? 1 : 0.1) * (e.key === 'ArrowLeft' ? -1 : 1));
+    renderAll();
+  });
+  he.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    nudgeClipHandle('end', (e.shiftKey ? 1 : 0.1) * (e.key === 'ArrowLeft' ? -1 : 1));
+    renderAll();
+  });
+  // 点轨道空白处：把画面跳到点击位置（不改起止）；点圆点不会触发
+  track.addEventListener('click', (e) => {
+    if (e.target.closest && (e.target.closest('.range-handle') || e.target.closest('.marker'))) return;
+    const t = timeFromX(e.clientX);
+    if (t == null) return;
+    clipSeek(t);
+  });
 }
 
 /* ---------- actions ---------- */
@@ -1755,10 +1952,9 @@ $('#dualSeek').addEventListener('input', (e) => {
 });
 
 $('#clipSourceSel').addEventListener('change', (e) => {
-  activeClipId = null;
-  clipSel = { sourceId: e.target.value || null, start: null, end: null };
-  renderAll();
+  chooseClipSource(e.target.value || null);
 });
+setupClipRangeHandles();
 $('#clipSetStartBtn').addEventListener('click', () => {
   const v = clipVideoEl;
   if (!v) { alert('先在上方选一个有文件的视频素材'); return; }
