@@ -373,6 +373,238 @@ body.mode-single .cover-tag-row{display:flex}
   body.mode-single .cover-viewer.has-cover{height:auto;max-height:46vh}
   body.mode-single .cover-viewer.has-cover img{max-height:46vh}
 }
+
+/* =====================================================================
+   双视角 / 片段批注 · 工作台重做
+   ===================================================================== */
+.studio-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;padding:0 2px}
+.studio-heading{display:flex;flex-direction:column;gap:4px;min-width:0}
+.studio-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:#d8b05c;display:flex;align-items:center;gap:6px;white-space:nowrap;line-height:1.3}
+.studio-kicker i{font-style:normal;color:#55627a;font-weight:600}
+.studio-title{margin:0;font-size:clamp(18px,1.7vw,22px);line-height:1.25;font-weight:800;color:#f3f6fb;letter-spacing:.01em}
+.studio-sub{font-size:12px;color:#8e9ab0;line-height:1.5}
+
+/* ---------- 双视角 ---------- */
+.dual-view{
+  flex:1;display:flex;flex-direction:column;gap:11px;padding:14px 18px;min-height:0;min-width:0;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:#2b3448 transparent;
+  background:
+    radial-gradient(760px 300px at 12% -8%, rgba(232,180,74,.09), transparent 60%),
+    radial-gradient(700px 320px at 100% 0%, rgba(70,144,208,.10), transparent 58%),
+    linear-gradient(180deg,#0e1420 0%,#0b1018 100%);
+}
+.dual-toolbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.dual-source{flex:1 1 270px;min-width:0;max-width:430px;display:flex;align-items:center;gap:9px;padding:7px 8px 7px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(15,21,33,.72);--role:#8fa0b8;--role-soft:rgba(143,160,184,.14)}
+.dual-source.first{--role:#e8b44a;--role-soft:rgba(232,180,74,.16)}
+.dual-source.global{--role:#62b4f2;--role-soft:rgba(98,180,242,.16)}
+.src-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--role);box-shadow:0 0 0 4px var(--role-soft)}
+.src-field{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.src-label{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--role);line-height:1.25}
+.dual-source select{width:100%;min-width:0;max-width:none;background:transparent;border:none;color:#e9eff8;border-radius:4px;padding:1px 2px;font:inherit;font-size:12.5px;font-weight:600;outline:none;text-overflow:ellipsis}
+.dual-source select option{background:#141c2b;color:#e9eff8}
+.dual-source select:focus-visible{outline:1px solid rgba(232,180,74,.45);outline-offset:2px}
+.dual-toolbar .dual-clip-btn{flex:none;min-height:34px;padding:6px 10px;font-size:12px;font-weight:600;white-space:nowrap;border-radius:9px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);color:#dbe5f2;transition:all .15s ease}
+.dual-source.first .dual-clip-btn{color:#f0c66c;border-color:rgba(232,180,74,.32);background:rgba(232,180,74,.10)}
+.dual-source.global .dual-clip-btn{color:#8fcbf5;border-color:rgba(98,180,242,.30);background:rgba(98,180,242,.10)}
+.dual-clip-btn:hover{filter:brightness(1.15)}
+.dual-import-btn{flex:none;min-height:38px;padding:8px 12px;font-size:12px;color:#b8c4d8;background:transparent;border:1px dashed rgba(255,255,255,.2);border-radius:10px}
+.dual-import-btn:hover{border-color:rgba(232,180,74,.5);color:#f0c56a;background:rgba(232,180,74,.07)}
+#dualHint{flex-basis:100%;font-size:12px;color:#e8c272;line-height:1.5;padding-left:2px}
+#dualHint:empty{display:none}
+.dual-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dual-card{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;background:linear-gradient(180deg,#131b2b 0%,#0d131e 100%);border:1px solid rgba(255,255,255,.085);border-radius:16px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.34);--role:#e8b44a;--role-soft:rgba(232,180,74,.16)}
+.dual-card.first{--role:#e8b44a;--role-soft:rgba(232,180,74,.16)}
+.dual-card.global{--role:#62b4f2;--role-soft:rgba(98,180,242,.16)}
+.dual-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.06);background:linear-gradient(90deg,var(--role-soft),rgba(255,255,255,.01) 58%)}
+.dual-badge{display:inline-flex;align-items:center;gap:8px;color:#f0f4fb;font-size:12.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.dual-no{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--role);background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:2px 5px;line-height:1.2;font-variant-numeric:tabular-nums}
+.dual-head-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex:1}
+.dual-head-right .dual-info{max-width:none;min-width:0;font-size:11px;color:#8f9cb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dual-rate{flex:none;background:rgba(6,10,16,.55);border:1px solid rgba(255,255,255,.10);color:#e8eef7;border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;font-weight:600;accent-color:var(--accent);outline:none}
+.dual-rate:focus-visible{border-color:rgba(232,180,74,.6)}
+.dual-rate:disabled{opacity:.45}
+.dual-box{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at 50% 40%,#111a29 0%,#05080e 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dual-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;outline:none}
+.dual-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:linear-gradient(180deg,#151d2d,#101623);border:1px solid rgba(255,255,255,.085);border-radius:16px;padding:10px 12px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.dual-transport{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dual-transport .btn{border-radius:10px;min-height:36px;padding:7px 12px;font-size:12.5px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);color:#dbe4f1;font-weight:600}
+.dual-transport .btn:hover{background:rgba(255,255,255,.10)}
+.dual-transport #dualPlayBtn{background:linear-gradient(180deg,#f4cf76,#dea93f);border-color:rgba(255,255,255,.16);color:#1a1308;padding:7px 16px;box-shadow:0 6px 16px rgba(232,180,74,.24)}
+.dual-transport #dualPlayBtn:hover{filter:brightness(1.05)}
+.dual-extras{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dual-extras label,.dual-bar label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#aab6ca;white-space:nowrap;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:5px 8px;min-height:34px;margin:0}
+.dual-extras input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+.dual-bar input[type=number]{width:58px;background:rgba(5,8,14,.55);border:1px solid rgba(255,255,255,.1);color:#f1f5fb;border-radius:7px;padding:4px 6px;font:inherit;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;outline:none}
+.dual-bar input[type=number]:focus{border-color:rgba(232,180,74,.6)}
+.dual-slider{display:flex;align-items:center;gap:10px;flex:1;min-width:190px}
+.dual-bar .dual-seek{flex:1;min-width:120px;height:22px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dual-bar .dual-seek::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#273247;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.dual-bar .dual-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:#fff3d6;border:3px solid #e8b44a;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.dual-bar .dual-seek::-moz-range-track{height:6px;border-radius:999px;background:#273247}
+.dual-bar .dual-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff3d6;border:3px solid #e8b44a}
+.dual-bar #dualTime{flex:none;min-width:0;font-size:12px;color:#dfe7f3;background:rgba(5,8,14,.5);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 9px;letter-spacing:.02em;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- 片段批注 ---------- */
+.clip-view{flex:1;display:flex;min-height:0;min-width:0;background:radial-gradient(760px 320px at 8% -10%, rgba(232,180,74,.08), transparent 60%),linear-gradient(180deg,#0d131e 0%,#0a0f17 100%)}
+.clip-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2b3448 transparent}
+.clip-builder{flex:none;display:flex;flex-direction:column;gap:10px}
+.clip-head{display:flex;align-items:flex-end;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;padding:0 2px}
+.clip-guide{font-size:11.5px;color:#8e9ab0;line-height:1.6;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.clip-guide b{color:#f0c66c;font-weight:700;background:rgba(232,180,74,.08);border:1px solid rgba(232,180,74,.18);border-radius:999px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.clip-guide .guide-arrow{color:#4e5c74;font-size:11px}
+.clip-panel{display:flex;flex-direction:column;gap:9px;padding:11px 13px;background:linear-gradient(180deg,#131c2b 0%,#0f1521 100%);border:1px solid rgba(255,255,255,.075);border-radius:15px;box-shadow:0 12px 30px rgba(0,0,0,.24)}
+.clip-source-chips{display:flex;gap:8px;overflow-x:auto;padding:1px 1px 3px;flex:1;min-width:0;scrollbar-width:thin;scrollbar-color:#2b3448 transparent}
+.clip-source-chip{flex:none;max-width:290px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.085);color:#b6c3d8;border-radius:10px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer;transition:all .15s ease;min-height:34px}
+.clip-source-chip::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:#63718a}
+.clip-source-chip[data-role="first"]::before{background:#e8b44a;box-shadow:0 0 0 3px rgba(232,180,74,.14)}
+.clip-source-chip[data-role="global"]::before{background:#62b4f2;box-shadow:0 0 0 3px rgba(98,180,242,.14)}
+.clip-source-chip .chip-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip-source-chip:hover{border-color:rgba(255,255,255,.18);color:#e7edf7}
+.clip-source-chip.active{border-color:rgba(232,180,74,.58);color:#f4d488;background:linear-gradient(180deg,rgba(232,180,74,.16),rgba(232,180,74,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px rgba(0,0,0,.18);font-weight:700}
+.clip-source-chips .empty-tip{padding:7px 2px;white-space:nowrap}
+.clip-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.clip-row.clip-time-row{align-items:flex-end;gap:8px 12px}
+.clip-field.clip-time{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:10px;font-weight:700;letter-spacing:.08em;color:#8e9bb0;white-space:nowrap}
+.clip-field-name{display:block;color:#8e9bb0}
+.clip-field input.tc{width:108px;background:rgba(5,8,14,.58);border:1px solid rgba(255,255,255,.10);color:#f3f6fc;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.clip-field input.tc:focus{border-color:rgba(232,180,74,.66);box-shadow:0 0 0 3px rgba(232,180,74,.12)}
+.clip-range-arrow{color:#5a6880;font-size:14px;padding-bottom:9px}
+.clip-action-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:2px}
+#clipInsertBtn{border-radius:10px;padding:9px 16px;min-height:38px;font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(232,180,74,.24)}
+#clipPreviewBtn{border-radius:10px;padding:9px 12px;min-height:38px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);color:#dce6f4;font-weight:600}
+#clipPreviewBtn:hover{background:rgba(255,255,255,.10)}
+.clip-helper-row{align-items:center;gap:6px 10px}
+.clip-quick-set{display:flex;gap:6px;flex-wrap:wrap}
+.clip-quick-set .btn{border-radius:9px;padding:7px 10px;min-height:34px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.085);color:#c8d4e6;font-size:12px;font-weight:600}
+.clip-quick-set .btn:hover{border-color:rgba(232,180,74,.4);color:#f0c56a;background:rgba(232,180,74,.08)}
+.clip-field.clip-loop{display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(255,255,255,.03);font-size:12px;font-weight:500;color:#aab7cb;letter-spacing:0;min-height:32px}
+.clip-field input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+.clip-hint{font-size:12px;color:#e8c272;line-height:1.5;flex:1 1 220px;min-width:0;display:inline-flex;align-items:flex-start;gap:6px}
+.clip-hint::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:5px;box-shadow:0 0 0 3px rgba(232,180,74,.11)}
+.clip-hint:empty{display:none}
+.clip-range-readout{font-size:12px;color:#e9c77f;font-variant-numeric:tabular-nums;line-height:1.55;min-height:18px;background:rgba(232,180,74,.065);border:1px solid rgba(232,180,74,.17);border-radius:10px;padding:7px 11px;display:flex;align-items:center;gap:8px}
+.clip-range-readout::before{content:'';flex:none;width:3px;align-self:stretch;min-height:14px;border-radius:2px;background:linear-gradient(180deg,#f4cf76,#deac41)}
+.clip-main .viewer{flex:0 0 auto;height:clamp(190px,34vh,380px);min-height:0;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:#05080e;box-shadow:0 16px 36px rgba(0,0,0,.34)}
+.clip-main .viewer video{width:100%;height:100%;background:#000}
+.clip-view .timeline-wrap{flex:none;align-items:center;gap:12px;background:linear-gradient(180deg,#141c2b,#0f1520);border:1px solid rgba(255,255,255,.075);border-radius:14px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.clip-main .track{overflow:visible;height:30px;margin:0;background:#080c14;border:1px solid rgba(255,255,255,.07);border-radius:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.clip-main .progress{background:linear-gradient(90deg,rgba(232,180,74,.22),rgba(232,180,74,.10));border-right:1px solid rgba(232,180,74,.45)}
+.range-band{display:none;position:absolute;top:3px;bottom:3px;background:linear-gradient(180deg,rgba(232,180,74,.30),rgba(232,180,74,.12));border-left:2px solid rgba(244,207,118,.9);border-right:2px solid rgba(244,207,118,.9);border-radius:7px;box-shadow:0 0 16px rgba(232,180,74,.12);pointer-events:none;z-index:1}
+.clip-main .marker{top:50%;width:9px;height:9px;background:#fff4dc;border:2px solid #e8b44a;box-shadow:0 0 0 3px rgba(232,180,74,.18)}
+.range-handle{display:none;position:absolute;top:-4px;bottom:-4px;width:38px;margin-left:-19px;z-index:5;cursor:ew-resize;touch-action:none;align-items:center;justify-content:center;outline:none}
+.range-handle.on{display:flex}
+.range-handle i{font-style:normal;display:flex;align-items:center;justify-content:center;width:24px;height:36px;border-radius:9px;background:linear-gradient(180deg,#f7da88,#e0aa3f);color:#1a1305;font-size:11px;font-weight:800;border:2px solid #0b1018;box-shadow:0 3px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35);user-select:none;-webkit-user-select:none;pointer-events:none}
+.range-handle:focus-visible i,.range-handle.dragging i{background:#ffe19a;box-shadow:0 0 0 3px rgba(232,180,74,.35),0 3px 10px rgba(0,0,0,.55)}
+.clip-view #clipTimeLabel{min-width:0;font-size:12px;color:#dfe7f3;background:rgba(5,8,14,.5);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 9px;letter-spacing:.02em;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clip-list-head{flex:none;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#9aa6ba;border-top:none;padding:3px 2px 0;letter-spacing:.02em}
+.clip-list-head > span:first-child::before{content:'';display:inline-block;width:3px;height:11px;border-radius:2px;background:linear-gradient(180deg,#f4cf76,#deac41);margin-right:7px;vertical-align:-1px}
+.clip-list{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px;max-height:188px;overflow-y:auto;padding:2px 4px 4px 2px;scrollbar-width:thin;scrollbar-color:#2b3448 transparent}
+.clip-list .empty-tip{grid-column:1/-1;border:1px dashed rgba(255,255,255,.12);border-radius:13px;padding:14px 12px;text-align:center;color:#8b97ad;font-size:12px;line-height:1.7}
+.clip-card{position:relative;display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.022));border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px 11px 11px 13px;cursor:pointer;min-width:0;transition:border-color .15s ease,background .15s ease,transform .15s ease,box-shadow .15s ease;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.clip-card:hover{border-color:rgba(232,180,74,.34);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));transform:translateY(-1px)}
+.clip-card.active{border-color:rgba(232,180,74,.6);background:linear-gradient(160deg,rgba(232,180,74,.16),rgba(232,180,74,.04));box-shadow:0 10px 22px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.07)}
+.clip-card::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:rgba(255,255,255,.10);transition:background .15s ease}
+.clip-card.active::before{background:linear-gradient(180deg,#f4cf76,#deac41);box-shadow:0 0 10px rgba(232,180,74,.45)}
+.clip-index{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:rgba(5,8,14,.5);border:1px solid rgba(255,255,255,.08);color:#f0c66c;font-size:11px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.clip-card-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.clip-card-title{font-size:13.5px;font-weight:700;color:#eef2f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip-card-sub{font-size:11px;color:#8f9bb0;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip-card .note-edit,.clip-card .note-del{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.035);color:#93a2b8;padding:0;font-size:13px;line-height:1;transition:all .15s ease}
+.clip-card .note-edit:hover{color:#f0c56a;background:rgba(232,180,74,.12)}
+.clip-card .note-del:hover{color:#ff8e8e;background:rgba(255,107,107,.10)}
+
+/* 片段批注右侧速记栏 */
+.clip-notes-intro{display:none}
+body.mode-clip .clip-notes-intro{display:flex;flex-direction:column;gap:4px;flex:none;padding:2px 2px 0}
+body.mode-clip .clip-notes-intro .cni-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#d8b05c}
+body.mode-clip .clip-notes-intro .cni-title{font-size:20px;font-weight:800;color:#f2f5fb;line-height:1.25;letter-spacing:.01em}
+body.mode-clip .clip-notes-intro .cni-sub{font-size:12px;color:#8f9ab0;line-height:1.6;margin:0}
+body.mode-clip #notesPane{background:linear-gradient(180deg,#121a28 0%,#0e131d 100%);border-left:1px solid rgba(255,255,255,.08);padding:15px 14px 14px;gap:10px}
+body.mode-clip .note-form{padding:11px;gap:8px;flex:none;border-radius:14px;background:linear-gradient(160deg,rgba(232,180,74,.10),rgba(232,180,74,.03) 55%,rgba(255,255,255,.02));border:1px solid rgba(232,180,74,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+body.mode-clip #noteTarget{font-size:12px;letter-spacing:.05em;color:#f0c56a;font-weight:700}
+body.mode-clip #noteTarget::before{content:'✦ '}
+body.mode-clip #addNoteBtn{border-radius:8px;padding:5px 11px;box-shadow:0 4px 12px rgba(232,180,74,.2)}
+body.mode-clip .note-form input,body.mode-clip .note-form textarea{background:rgba(7,10,16,.5);border-color:rgba(255,255,255,.09);border-radius:9px;padding:8px 10px}
+body.mode-clip .note-form input:focus,body.mode-clip .note-form textarea:focus{border-color:rgba(232,180,74,.65);box-shadow:0 0 0 3px rgba(232,180,74,.12)}
+body.mode-clip .note-form textarea{min-height:74px;max-height:150px;line-height:1.6}
+body.mode-clip .note-list-head{border-top:1px solid rgba(255,255,255,.07);padding-top:10px;font-size:12px;color:#9aa6ba;letter-spacing:.02em}
+body.mode-clip .note-item{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--accent);border-radius:12px;padding:9px 11px;gap:6px;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+body.mode-clip .tag{background:rgba(232,180,74,.14);color:#f0c56a;border:1px solid rgba(232,180,74,.2)}
+body.mode-clip .note-text{font-size:13px;line-height:1.62;color:#e4e9f3}
+body.mode-clip .empty-tip{color:#8f9ab0;font-size:12px;line-height:1.7}
+body.mode-clip .note-edit,body.mode-clip .note-del{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04)}
+body.mode-clip .note-edit:hover{background:rgba(232,180,74,.12);color:#f0c56a}
+body.mode-clip .note-del:hover{background:rgba(255,107,107,.10);color:#ff8e8e}
+
+@media (max-width:1179px){
+  .dual-view{padding:12px 14px}
+  .clip-main{padding:12px 14px 14px}
+  .dual-source{max-width:none}
+}
+@media (max-width:640px){
+  .dual-view{padding:10px}
+  .dual-grid{grid-template-columns:1fr;flex:none}
+  .dual-card{flex:none}
+  .dual-box{aspect-ratio:16/9;flex:none}
+}
+@media (max-width:859px){
+  .dual-view{padding:10px 10px 12px;gap:10px}
+  .dual-toolbar{gap:8px}
+  .dual-source{flex:1 1 100%;max-width:none;padding:7px 8px 7px 10px;gap:8px;border-radius:12px}
+  .dual-source select{font-size:13px}
+  .dual-toolbar .dual-clip-btn{font-size:12px;padding:7px 10px;min-height:36px}
+  .dual-import-btn{width:100%;justify-content:center;min-height:38px}
+  .dual-grid{gap:10px}
+  .dual-head{padding:8px 10px;gap:6px}
+  .dual-head-right{gap:6px}
+  .dual-head-right .dual-info{font-size:10.5px}
+  .dual-rate{padding:3px 6px;font-size:12.5px}
+  .dual-bar{padding:10px;border-radius:14px;gap:8px}
+  .dual-transport{width:100%;gap:6px}
+  .dual-transport .btn{flex:1;padding:8px 8px;min-height:38px;font-size:12px}
+  .dual-extras{width:100%;gap:6px}
+  .dual-extras label{flex:1;justify-content:center;min-height:38px;padding:6px 8px}
+  .dual-bar input[type=number]{font-size:16px;width:64px}
+  .dual-slider{width:100%;min-width:0;flex:1 1 100%}
+  .dual-bar .dual-seek{min-width:0}
+  .dual-bar #dualTime{font-size:11.5px}
+  .studio-head{gap:4px 10px}
+  .studio-title{font-size:17px}
+  .studio-sub{font-size:11.5px}
+  .clip-main{padding:10px 10px 14px;gap:10px}
+  .clip-head{gap:6px 10px}
+  .clip-guide{font-size:11px;gap:4px}
+  .clip-guide b{font-size:10.5px;padding:2px 7px}
+  .clip-panel{padding:10px;gap:9px;border-radius:14px}
+  .clip-source-chips{padding-bottom:4px}
+  .clip-source-chip{padding:8px 11px;font-size:12px;min-height:38px;max-width:76vw}
+  .clip-row.clip-time-row{align-items:flex-end;gap:8px}
+  .clip-field.clip-time{flex:1 1 0;min-width:0}
+  .clip-field input.tc{width:100%;min-width:0;font-size:16px;padding:9px 10px;text-align:center}
+  .clip-range-arrow{padding-bottom:11px}
+  .clip-action-group{width:100%;gap:8px;margin-top:2px;margin-left:0}
+  #clipInsertBtn{flex:1;min-height:42px;font-size:13.5px;padding:10px 12px}
+  #clipPreviewBtn{flex:none;min-height:42px;padding:10px 12px}
+  .clip-helper-row{gap:6px 8px}
+  .clip-quick-set{flex:1 1 100%;gap:6px}
+  .clip-quick-set .btn{flex:1;min-height:38px;padding:8px 6px;font-size:12px}
+  .clip-field.clip-loop{min-height:36px;padding:6px 9px}
+  .clip-hint{flex:1 1 100%;font-size:11.5px;margin-top:1px}
+  .clip-range-readout{font-size:11.5px;padding:8px 10px}
+  .clip-main .viewer{height:clamp(190px,36vh,340px);border-radius:14px}
+  .clip-view .timeline-wrap{padding:11px 10px;gap:8px;border-radius:13px}
+  .clip-view #clipTimeLabel{font-size:11px;padding:4px 7px}
+  .clip-list{grid-template-columns:1fr;max-height:none;overflow:visible;padding-bottom:2px}
+  .clip-card{padding:11px 10px 11px 12px}
+  .clip-card .note-edit,.clip-card .note-del{width:32px;height:32px;font-size:15px}
+  body.mode-clip #notesPane{padding:12px 10px 14px;gap:10px}
+  body.mode-clip .clip-notes-intro{padding:2px 2px 0}
+  body.mode-clip .clip-notes-intro .cni-title{font-size:19px}
+  body.mode-clip .note-form{padding:11px;gap:9px}
+  body.mode-clip .note-form input,body.mode-clip .note-form textarea{font-size:16px}
+  body.mode-clip .note-edit,body.mode-clip .note-del{width:32px;height:32px;font-size:15px}
+  body.mode-clip .clip-notes-intro .cni-sub{font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -434,6 +666,11 @@ body.mode-single .cover-tag-row{display:flex}
           <div class="cni-title">复盘速记</div>
           <div class="cni-sub">一句话写结果，再写一个下次要改的点。</div>
         </div>
+        <div class="clip-notes-intro">
+          <div class="cni-kicker">CLIP NOTES</div>
+          <div class="cni-title">片段批注</div>
+          <p class="cni-sub">看到什么 · 当时怎么想 · 更好的选择</p>
+        </div>
         <div class="note-form">
           <div class="note-head">
             <span id="noteTarget">本局总结</span>
@@ -465,55 +702,93 @@ body.mode-single .cover-tag-row{display:flex}
       </aside>
     </div>
     <section id="viewDual" class="dual-view" hidden>
+      <div class="studio-head">
+        <div class="studio-heading">
+          <div class="studio-kicker">DUAL REPLAY <i>/</i> 双视角</div>
+          <h3 class="studio-title">同步对照两路画面</h3>
+        </div>
+        <span class="studio-sub">第一视角看操作 · 全局回放看节奏</span>
+      </div>
       <div class="dual-toolbar">
-        <label>第一视角<select id="dualFirstSel"></select></label>
-        <button id="dualFirstClipBtn" type="button" class="btn small dual-clip-btn" title="从第一视角当前画面开始，预选 3 秒片段；进去后可拖圆点改任意时段">✂ 选片段</button>
-        <label>全局回放<select id="dualGlobalSel"></select></label>
-        <button id="dualGlobalClipBtn" type="button" class="btn small dual-clip-btn" title="从全局回放当前画面开始，预选 3 秒片段；进去后可拖圆点改任意时段">✂ 选片段</button>
-        <button id="dualImportBtn" type="button" class="btn small">＋ 导入视频</button>
+        <div class="dual-source first">
+          <span class="src-dot"></span>
+          <div class="src-field">
+            <span class="src-label">第一视角</span>
+            <select id="dualFirstSel" aria-label="第一视角视频"></select>
+          </div>
+          <button id="dualFirstClipBtn" type="button" class="btn small dual-clip-btn" title="从第一视角当前画面开始，预选 3 秒片段；进去后可拖圆点改任意时段">✂ 选片段</button>
+        </div>
+        <div class="dual-source global">
+          <span class="src-dot"></span>
+          <div class="src-field">
+            <span class="src-label">全局回放</span>
+            <select id="dualGlobalSel" aria-label="全局回放视频"></select>
+          </div>
+          <button id="dualGlobalClipBtn" type="button" class="btn small dual-clip-btn" title="从全局回放当前画面开始，预选 3 秒片段；进去后可拖圆点改任意时段">✂ 选片段</button>
+        </div>
+        <button id="dualImportBtn" type="button" class="btn small dual-import-btn">＋ 导入视频</button>
         <span id="dualHint"></span>
       </div>
       <div class="dual-grid">
-        <div class="dual-card">
-          <div class="dual-head"><span class="dual-badge">第一视角回放</span><div class="dual-head-right"><span id="dualFirstInfo" class="dual-info"></span><select id="dualFirstRate" class="dual-rate" aria-label="第一视角倍速"></select></div></div>
+        <div class="dual-card first">
+          <div class="dual-head"><span class="dual-badge"><em class="dual-no">01</em>第一视角回放</span><div class="dual-head-right"><span id="dualFirstInfo" class="dual-info"></span><select id="dualFirstRate" class="dual-rate" aria-label="第一视角倍速"></select></div></div>
           <div id="dualFirstBox" class="dual-box"></div>
         </div>
-        <div class="dual-card">
-          <div class="dual-head"><span class="dual-badge">全局回放</span><div class="dual-head-right"><span id="dualGlobalInfo" class="dual-info"></span><select id="dualGlobalRate" class="dual-rate" aria-label="全局回放倍速"></select></div></div>
+        <div class="dual-card global">
+          <div class="dual-head"><span class="dual-badge"><em class="dual-no">02</em>全局回放</span><div class="dual-head-right"><span id="dualGlobalInfo" class="dual-info"></span><select id="dualGlobalRate" class="dual-rate" aria-label="全局回放倍速"></select></div></div>
           <div id="dualGlobalBox" class="dual-box"></div>
         </div>
       </div>
       <div class="dual-bar">
-        <button id="dualPlayBtn" type="button" class="btn primary small">▶ 同时播放</button>
-        <button id="dualPauseBtn" type="button" class="btn small">⏸ 同时暂停</button>
-        <button id="dualRestartBtn" type="button" class="btn small">⏮ 从头</button>
-        <label><input type="checkbox" id="dualSyncCheck" checked> 同步进度</label>
-        <label>全局偏移<input id="dualOffset" type="number" step="0.1" value="0">秒</label>
-        <input id="dualSeek" class="dual-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="同步进度">
-        <span id="dualTime" class="time-label">00:00 / 00:00</span>
+        <div class="dual-transport">
+          <button id="dualPlayBtn" type="button" class="btn primary small">▶ 同时播放</button>
+          <button id="dualPauseBtn" type="button" class="btn small">⏸ 同时暂停</button>
+          <button id="dualRestartBtn" type="button" class="btn small">⏮ 从头</button>
+        </div>
+        <div class="dual-extras">
+          <label><input type="checkbox" id="dualSyncCheck" checked> 同步进度</label>
+          <label>全局偏移<input id="dualOffset" type="number" step="0.1" value="0">秒</label>
+        </div>
+        <div class="dual-slider">
+          <input id="dualSeek" class="dual-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="同步进度">
+          <span id="dualTime" class="time-label">00:00 / 00:00</span>
+        </div>
       </div>
     </section>
     <section id="viewClip" class="clip-view" hidden>
       <div class="clip-main">
         <div class="clip-builder">
-          <div class="clip-guide"><b>① 选视频</b> → <b>② 拖两个圆点选起止</b>（或直接改时间）→ <b>③ 插入片段</b>后在右侧批注</div>
-          <div class="clip-row">
-            <select id="clipSourceSel" hidden aria-hidden="true" tabindex="-1"></select>
-            <div id="clipSourceChips" class="clip-source-chips"></div>
+          <div class="clip-head">
+            <div class="studio-heading">
+              <div class="studio-kicker">CLIP STUDIO <i>/</i> 片段批注</div>
+              <h3 class="studio-title">选一段，慢慢拆解</h3>
+            </div>
+            <div class="clip-guide"><b>① 选视频</b><span class="guide-arrow">→</span><b>② 拖圆点选起止</b><span class="guide-arrow">→</span><b>③ 插入并批注</b></div>
           </div>
-          <div class="clip-row">
-            <label class="clip-field">起点<input id="clipStartInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
-            <label class="clip-field">终点<input id="clipEndInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
-            <button id="clipInsertBtn" type="button" class="btn primary small">＋ 插入片段并批注</button>
-            <button id="clipPreviewBtn" type="button" class="btn small" title="只在所选时段内播放">▶ 播选段</button>
+          <div class="clip-panel">
+            <div class="clip-row">
+              <select id="clipSourceSel" hidden aria-hidden="true" tabindex="-1"></select>
+              <div id="clipSourceChips" class="clip-source-chips"></div>
+            </div>
+            <div class="clip-row clip-time-row">
+              <label class="clip-field clip-time"><span class="clip-field-name">起点</span><input id="clipStartInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
+              <span class="clip-range-arrow">→</span>
+              <label class="clip-field clip-time"><span class="clip-field-name">终点</span><input id="clipEndInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
+              <div class="clip-action-group">
+                <button id="clipInsertBtn" type="button" class="btn primary small">＋ 插入片段并批注</button>
+                <button id="clipPreviewBtn" type="button" class="btn small" title="只在所选时段内播放">▶ 播选段</button>
+              </div>
+            </div>
+            <div class="clip-row clip-helper-row">
+              <div class="clip-quick-set">
+                <button id="clipSetStartBtn" type="button" class="btn small">取当前为起点</button>
+                <button id="clipSetEndBtn" type="button" class="btn small">取当前为终点</button>
+              </div>
+              <label class="clip-field clip-loop"><input type="checkbox" id="clipLoopCheck" checked> 循环所选时段</label>
+              <span id="clipHint" class="clip-hint"></span>
+            </div>
+            <div id="clipRangeReadout" class="clip-range-readout">先选视频：拖下面两个圆点选起止，或直接改上面的时间</div>
           </div>
-          <div class="clip-row">
-            <button id="clipSetStartBtn" type="button" class="btn small">取当前为起点</button>
-            <button id="clipSetEndBtn" type="button" class="btn small">取当前为终点</button>
-            <label class="clip-field"><input type="checkbox" id="clipLoopCheck" checked> 循环所选时段</label>
-            <span id="clipHint" class="clip-hint"></span>
-          </div>
-          <div id="clipRangeReadout" class="clip-range-readout">先选视频：拖下面两个圆点选起止，或直接改上面的时间</div>
         </div>
         <div id="clipViewer" class="viewer clip-viewer"></div>
         <div id="clipTimelineWrap" class="timeline-wrap hidden">
@@ -1338,7 +1613,7 @@ function renderClipList() {
     box.appendChild(p);
     return;
   }
-  clips.forEach((c) => {
+  clips.forEach((c, idx) => {
     const media = m.media.find((x) => x.id === c.mediaId);
     const card = document.createElement('div');
     card.className = 'clip-card' + (c.id === activeClipId ? ' active' : '');
@@ -1353,6 +1628,10 @@ function renderClipList() {
     sub.className = 'clip-card-sub';
     sub.textContent = fmtTimecode(c.start) + '–' + fmtTimecode(c.end) + ' · 时长 ' + fmt(c.end - c.start) + (media ? ' · ' + media.name : ' · 素材已移除');
     main.append(title, sub);
+    const index = document.createElement('span');
+    index.className = 'clip-index';
+    index.textContent = String(idx + 1).padStart(2, '0');
+    card.appendChild(index);
     card.appendChild(main);
     const edit = document.createElement('button');
     edit.className = 'note-edit';
@@ -1489,9 +1768,14 @@ function renderClipSourceChips(m, vids) {
     b.type = 'button';
     b.className = 'clip-source-chip' + (clipSel.sourceId === v.id ? ' active' : '');
     let label = '视频 ' + (i + 1);
-    if (m.dual && v.id === m.dual.firstId) label = '第一视角';
-    else if (m.dual && v.id === m.dual.globalId) label = '全局回放';
-    b.textContent = label + ' · ' + v.name;
+    let role = 'video';
+    if (m.dual && v.id === m.dual.firstId) { label = '第一视角'; role = 'first'; }
+    else if (m.dual && v.id === m.dual.globalId) { label = '全局回放'; role = 'global'; }
+    b.dataset.role = role;
+    const chipText = document.createElement('span');
+    chipText.className = 'chip-text';
+    chipText.textContent = label + ' · ' + v.name;
+    b.appendChild(chipText);
     b.title = '点这里选任意一个视频：' + v.name;
     b.setAttribute('aria-pressed', clipSel.sourceId === v.id ? 'true' : 'false');
     b.addEventListener('click', () => chooseClipSource(v.id));
