@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>王者复盘 · 对局批注工具</title>
 <meta name="theme-color" content="#0f1218">
 <meta name="mobile-web-app-capable" content="yes">
@@ -605,6 +605,44 @@ body.mode-clip .note-del:hover{background:rgba(255,107,107,.10);color:#ff8e8e}
   body.mode-clip .note-edit,body.mode-clip .note-del{width:32px;height:32px;font-size:15px}
   body.mode-clip .clip-notes-intro .cni-sub{font-size:12.5px}
 }
+
+/* ===== iPad 双视角纯享：上方第一人称，下方全局，两路视频占满屏幕 ===== */
+.dual-pure-exit{display:none}
+html.ipad-device body.dual-pure-on{background:#000;overflow:hidden;overscroll-behavior:none}
+html.ipad-device body.dual-pure-on #viewDual{
+  position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;background:#000;scrollbar-width:none;
+}
+html.ipad-device body.dual-pure-on #viewDual::-webkit-scrollbar{display:none}
+html.ipad-device body.dual-pure-on .sidebar,
+html.ipad-device body.dual-pure-on .topbar,
+html.ipad-device body.dual-pure-on .modebar,
+html.ipad-device body.dual-pure-on .mobile-nav,
+html.ipad-device body.dual-pure-on #mobileNav,
+html.ipad-device body.dual-pure-on #backdrop{display:none !important}
+html.ipad-device body.dual-pure-on #viewDual .studio-head,
+html.ipad-device body.dual-pure-on #viewDual .dual-toolbar,
+html.ipad-device body.dual-pure-on #viewDual .dual-head,
+html.ipad-device body.dual-pure-on #viewDual .dual-bar{display:none !important}
+html.ipad-device body.dual-pure-on #viewDual .dual-grid{
+  flex:1 1 auto;min-height:0;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;background:#000;
+}
+html.ipad-device body.dual-pure-on #viewDual .dual-card{
+  height:100%;min-height:0;display:flex;flex-direction:column;background:#000 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:hidden;--role:#000;
+}
+html.ipad-device body.dual-pure-on #viewDual .dual-box{
+  flex:1 1 auto;min-height:0;height:100%;aspect-ratio:auto !important;border-radius:0 !important;background:#000 !important;overflow:hidden;
+}
+html.ipad-device body.dual-pure-on #viewDual .dual-box video{
+  position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#000;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
+}
+html.ipad-device body.dual-pure-on #viewDual .dual-box .empty-state{
+  background:#000;color:#c9d2e2;border:0;padding:0 16px;text-align:center;
+}
+html.ipad-device body.dual-pure-on .dual-pure-exit{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);z-index:220;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(8,12,20,.72);color:#eaf0fa;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.02em;cursor:pointer;opacity:0;pointer-events:auto;transition:opacity .28s ease;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+html.ipad-device body.dual-pure-on .dual-pure-exit.show,
+html.ipad-device body.dual-pure-on .dual-pure-exit:active{opacity:1}
 </style>
 </head>
 <body>
@@ -754,6 +792,7 @@ body.mode-clip .note-del:hover{background:rgba(255,107,107,.10);color:#ff8e8e}
           <span id="dualTime" class="time-label">00:00 / 00:00</span>
         </div>
       </div>
+      <button id="dualPureExit" type="button" class="dual-pure-exit" title="退出双视角纯享" aria-label="退出双视角纯享">✕ 退出</button>
     </section>
     <section id="viewClip" class="clip-view" hidden>
       <div class="clip-main">
@@ -830,6 +869,8 @@ body.mode-clip .note-del:hover{background:rgba(255,107,107,.10);color:#ff8e8e}
 const $ = (s) => document.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const pad2 = (n) => String(n).padStart(2, '0');
+const IS_IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (IS_IPAD) document.documentElement.classList.add('ipad-device');
 
 function fmt(t) {
   t = Math.max(0, Number(t) || 0);
@@ -1429,6 +1470,7 @@ function updateDualUI() {
   if (document.activeElement !== seek) seek.value = d > 0 ? Math.round(Math.min(1, t / d) * 1000) : 0;
 }
 function renderDual(force) {
+  updateIpadPure();
   const m = currentMatch();
   $('#dualFirstSel') && fillDualSelect($('#dualFirstSel'), m, m ? m.dual.firstId : '');
   fillDualSelect($('#dualGlobalSel'), m, m ? m.dual.globalId : '');
@@ -1900,6 +1942,26 @@ function resetViewState() {
   dualV.first = null;
   dualV.global = null;
 }
+let dualPureExitTimer = null;
+function showDualPureExit() {
+  if (!document.body.classList.contains('dual-pure-on')) return;
+  const b = $('#dualPureExit');
+  if (!b) return;
+  b.classList.add('show');
+  if (dualPureExitTimer) clearTimeout(dualPureExitTimer);
+  dualPureExitTimer = setTimeout(() => b.classList.remove('show'), 2800);
+}
+function updateIpadPure() {
+  const m = currentMatch();
+  const hasVid = (id) => !!(m && id && m.media.some((x) => x.id === id && x.kind === 'video'));
+  const on = IS_IPAD && mode === 'dual' && hasVid(m && m.dual.firstId) && hasVid(m && m.dual.globalId) && m.dual.firstId !== m.dual.globalId;
+  const was = document.body.classList.contains('dual-pure-on');
+  document.body.classList.toggle('dual-pure-on', on);
+  const b = $('#dualPureExit');
+  if (!on && b) b.classList.remove('show');
+  if (on && !was) showDualPureExit();
+  return on;
+}
 function setMode(next) {
   if (!['single', 'dual', 'clip'].includes(next)) next = 'single';
   pauseForMode(mode);
@@ -1915,6 +1977,8 @@ function setMode(next) {
   if (pane.parentElement !== host) host.appendChild(pane);
   if (mode !== 'dual') setTab('stage');
   renderAll();
+  updateIpadPure();
+  if (mode === 'dual' && document.body.classList.contains('dual-pure-on')) showDualPureExit();
 }
 // 从双视角某一路视频的当前时间开始截片段：跳到片段批注界面并预选该视频与起点
 function clipFromDual(role) {
@@ -2791,6 +2855,15 @@ setInterval(() => {
     try { g.currentTime = want; } catch (e) {}
   }
 }, 800);
+
+const dualPureViewEl = $('#viewDual');
+if (dualPureViewEl) dualPureViewEl.addEventListener('pointerdown', showDualPureExit, { capture: true, passive: true });
+const dualPureExitEl = $('#dualPureExit');
+if (dualPureExitEl) dualPureExitEl.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  setMode('single');
+});
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   // 有旧版控制器被新版替换时自动刷新一次，让更新立刻生效
