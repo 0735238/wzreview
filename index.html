@@ -645,13 +645,14 @@ body.dual-pure-on #viewDual .dual-toolbar,
 body.dual-pure-on #viewDual .dual-head,
 body.dual-pure-on #viewDual .dual-bar{display:none !important}
 body.dual-pure-on #viewDual .dual-grid{
-  flex:1 1 auto;min-height:0;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;background:#000;
+  flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:var(--pure-gap,6px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;background:#000;overflow:hidden;
 }
 body.dual-pure-on #viewDual .dual-card{
-  height:100%;min-height:0;display:flex;flex-direction:column;background:#000 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:hidden;--role:#000;
+  flex:0 0 auto !important;display:block !important;width:var(--pure-w1,100%) !important;height:var(--pure-h1,auto) !important;min-height:0;max-width:100%;max-height:100%;background:#000 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:hidden;--role:#000;
 }
+body.dual-pure-on #viewDual .dual-card.global{width:var(--pure-w2,100%) !important;height:var(--pure-h2,auto) !important}
 body.dual-pure-on #viewDual .dual-box{
-  flex:1 1 auto;min-height:0;height:100%;aspect-ratio:auto !important;border-radius:0 !important;background:#000 !important;overflow:hidden;
+  flex:none !important;width:100% !important;height:100% !important;min-height:0;aspect-ratio:auto !important;border-radius:0 !important;background:#000 !important;overflow:hidden;position:relative !important;display:block !important;
 }
 body.dual-pure-on #viewDual .dual-box video{
   position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#000;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
@@ -664,11 +665,11 @@ body.dual-pure-on .dual-pure-exit{
 }
 body.dual-pure-on .dual-pure-exit.show,
 body.dual-pure-on .dual-pure-exit:active{opacity:1}
-/* iPad 纯享：同样是全宽 16:9 大画框上下排列；进入后第一视角占满整行，向下滑看全局 */
-html.ipad-device body.dual-pure-on #viewDual{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-html.ipad-device body.dual-pure-on #viewDual .dual-grid{display:flex;flex-direction:column;flex:none;height:auto;min-height:100%;grid-template-columns:none;grid-template-rows:none;gap:2px;align-content:flex-start;padding-bottom:env(safe-area-inset-bottom,0px)}
-html.ipad-device body.dual-pure-on #viewDual .dual-card{flex:none;width:100%;height:auto;min-height:0}
-html.ipad-device body.dual-pure-on #viewDual .dual-box{flex:none;width:100%;height:auto !important;min-height:0;aspect-ratio:16/9 !important}
+/* iPad 纯享：按两段视频各自的真实宽高比（如第一视角超宽 + 全局方形地图）上下排版，
+   两段同时在画面内完整显示、不滚动、不裁切；第一视角优先占满整行宽度。 */
+html.ipad-device body.dual-pure-on #viewDual{overflow:hidden}
+html.ipad-device body.dual-pure-on #viewDual .dual-grid{display:flex !important;flex-direction:column;flex:none;height:100% !important;min-height:0 !important;gap:var(--pure-gap,6px);align-content:center;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+html.ipad-device body.dual-pure-on #viewDual .dual-box{flex:none !important;width:100% !important;height:100% !important;aspect-ratio:auto !important}
 html.ipad-device body.dual-pure-on .dual-pure-exit{position:fixed;top:calc(var(--ipad-top-inset,env(safe-area-inset-top,0px)) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px)}
 /* 电脑端：点工作台里「纯享观看」进入同一套上下满屏布局；手机和 iPad 隐藏该按钮（iPad 自动进入） */
 .dual-pure-btn{border-color:rgba(242,193,90,.45);color:#f2c15a;background:rgba(242,193,90,.08)}
@@ -1826,6 +1827,7 @@ function makeDualBox(box, mediaId, label, role, rate) {
       setTimeout(finish, 1800);
     }
     updateDualUI();
+    if (document.body.classList.contains('dual-pure-on')) fitDualPureStage();
   });
   v.addEventListener('seeked', updateDualUI);
   v.addEventListener('play', updateDualUI);
@@ -1873,6 +1875,7 @@ function renderDual(force) {
   $('#dualHint').textContent = '';
   syncDualRateUI();
   updateDualUI();
+  if (document.body.classList.contains('dual-pure-on')) scheduleDualPureFit();
 }
 function dualPlayAll() {
   const m = currentMatch();
@@ -2317,6 +2320,7 @@ function resetViewState() {
   dualV.global = null;
 }
 let dualPureExitTimer = null;
+let dualPureFitTimer = null;
 function showDualPureExit() {
   if (!document.body.classList.contains('dual-pure-on')) return;
   const b = $('#dualPureExit');
@@ -2325,20 +2329,84 @@ function showDualPureExit() {
   if (dualPureExitTimer) clearTimeout(dualPureExitTimer);
   dualPureExitTimer = setTimeout(() => b.classList.remove('show'), 2800);
 }
-let dualPureManual = false;
+let dualWorkbench = false;
 function updateIpadPure() {
   const m = currentMatch();
   const hasVid = (id) => !!(m && id && m.media.some((x) => x.id === id && x.kind === 'video'));
   const rolesReady = !!(m && m.dual && hasVid(m.dual.firstId) && hasVid(m.dual.globalId) && m.dual.firstId !== m.dual.globalId);
-  if (mode !== 'dual' && dualPureManual) dualPureManual = false;
-  if (!rolesReady && dualPureManual) dualPureManual = false;
-  const on = mode === 'dual' && rolesReady && (IS_IPAD || dualPureManual);
+  if (mode !== 'dual' && dualWorkbench) dualWorkbench = false;
+  if (!rolesReady && dualWorkbench) dualWorkbench = false;
+  const on = mode === 'dual' && rolesReady && !dualWorkbench;
   const was = document.body.classList.contains('dual-pure-on');
   document.body.classList.toggle('dual-pure-on', on);
   const b = $('#dualPureExit');
   if (!on && b) b.classList.remove('show');
   if (on && !was) showDualPureExit();
+  if (on) scheduleDualPureFit();
+  else clearDualPureFit();
   return on;
+}
+function clearDualPureFit() {
+  if (dualPureFitTimer) { clearTimeout(dualPureFitTimer); dualPureFitTimer = null; }
+  const grid = document.querySelector('#viewDual .dual-grid');
+  if (grid) ['--pure-w1', '--pure-h1', '--pure-w2', '--pure-h2', '--pure-gap'].forEach((k) => grid.style.removeProperty(k));
+}
+function scheduleDualPureFit() {
+  if (dualPureFitTimer) clearTimeout(dualPureFitTimer);
+  requestAnimationFrame(fitDualPureStage);
+  dualPureFitTimer = setTimeout(fitDualPureStage, 220);
+}
+// 双视角纯享自适应：按两段视频真实宽高比，把两段完整放进同一屏（不滚动、不裁切）。
+// 第一视角超宽（如手机横屏 2.18:1）时优先占满整行宽度；全局回放（如方形地图 0.97:1）在剩余高度内尽量放大并居中。
+function fitDualPureStage() {
+  const grid = document.querySelector('#viewDual .dual-grid');
+  if (!grid || !document.body.classList.contains('dual-pure-on')) return;
+  const r = grid.getBoundingClientRect();
+  const cs = getComputedStyle(grid);
+  const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+  const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+  const W = r.width - padL - padR, H = r.height - padT - padB;
+  if (W < 40 || H < 40) return;
+  const ratioOf = (v) => (v && v.videoWidth > 0 && v.videoHeight > 0) ? (v.videoWidth / v.videoHeight) : (16 / 9);
+  const a1 = ratioOf(dualV.first);
+  const a2 = ratioOf(dualV.global);
+  const gap = W < 700 ? 6 : 8;
+  const avail = Math.max(1, H - gap);
+  let h1Full = W / a1, h2Full = W / a2;
+  let w1 = W, h1 = h1Full, w2 = W, h2 = h2Full;
+  if (h1Full + h2Full > avail) {
+    // 先让第一视角尽量占满整行；给全局回放留下至少约 28%（最多 150px）的高度
+    const minSecond = Math.min(avail * 0.28, 150);
+    const rest = avail - h1Full;
+    if (rest >= minSecond) {
+      h1 = h1Full; w1 = W;
+      w2 = Math.min(W, a2 * rest);
+      h2 = w2 / a2;
+    } else {
+      // 两段都很高：按完整宽度时的高度比例分配（第一视角至少 50%、最多 65% 的高度）
+      const total = h1Full + h2Full || 1;
+      const share1 = Math.min(0.65, Math.max(0.5, h1Full / total));
+      h1 = avail * share1;
+      h2 = avail - h1;
+      w1 = Math.min(W, a1 * h1);
+      w2 = Math.min(W, a2 * h2);
+      h1 = w1 / a1;
+      h2 = w2 / a2;
+    }
+  }
+  // 取整并防溢出，宽高严格保持视频比例
+  w1 = Math.floor(w1); h1 = Math.floor(w1 / a1);
+  w2 = Math.floor(w2); h2 = Math.floor(w2 / a2);
+  if (h1 + h2 > avail) {
+    const k = avail / (h1 + h2);
+    w1 = Math.floor(w1 * k); w2 = Math.floor(w2 * k);
+    h1 = Math.floor(w1 / a1); h2 = Math.floor(w2 / a2);
+  }
+  grid.style.setProperty('--pure-gap', gap + 'px');
+  grid.style.setProperty('--pure-w1', Math.max(1, w1) + 'px');
+  grid.style.setProperty('--pure-h1', Math.max(1, h1) + 'px');
+  grid.style.setProperty('--pure-w2', Math.max(1, w2) + 'px');
+  grid.style.setProperty('--pure-h2', Math.max(1, h2) + 'px');
 }
 function setMode(next) {
   if (!['single', 'dual', 'clip'].includes(next)) next = 'single';
@@ -3316,7 +3384,7 @@ if (dualPureExitEl) dualPureExitEl.addEventListener('click', (e) => {
     setMode('single');
   } else {
     // 电脑端退出纯享回到双视角工作台，方便换片/调倍速；iPad 没有工作台，直接回封面
-    dualPureManual = false;
+    dualWorkbench = true;
     updateIpadPure();
   }
 });
@@ -3324,18 +3392,32 @@ const dualPureBtnEl = $('#dualPureBtn');
 if (dualPureBtnEl) dualPureBtnEl.addEventListener('click', () => {
   const m = currentMatch();
   if (!m) return;
-  dualPureManual = true;
+  dualWorkbench = false;
   if (!updateIpadPure()) {
-    dualPureManual = false;
+    dualWorkbench = true;
     alert('请先在上方「第一视角」和下方「全局回放」里各选好一个视频，再点纯享观看');
   }
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.body.classList.contains('dual-pure-on')) {
     if (IS_IPAD) setMode('single');
-    else { dualPureManual = false; updateIpadPure(); }
+    else { dualWorkbench = true; updateIpadPure(); }
   }
 });
+window.addEventListener('resize', () => {
+  if (document.body.classList.contains('dual-pure-on')) scheduleDualPureFit();
+});
+window.addEventListener('orientationchange', () => {
+  if (document.body.classList.contains('dual-pure-on')) {
+    setTimeout(fitDualPureStage, 60);
+    setTimeout(fitDualPureStage, 320);
+  }
+});
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    if (document.body.classList.contains('dual-pure-on')) scheduleDualPureFit();
+  });
+}
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && (location.port === '' || location.port === '80' || location.port === '443')) {
   // 同步版通过电脑本地端口访问，不注册离线 SW（避免拦截 /api）
