@@ -112,6 +112,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .dual-toolbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .dual-toolbar label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .dual-toolbar select{background:#0f131c;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;max-width:230px;min-width:0}
+.dual-toolbar .dual-clip-btn{padding:5px 9px;font-size:12px;white-space:nowrap;color:var(--text);background:#1a2130}
 .dual-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dual-card{display:flex;flex-direction:column;min-height:0;min-width:0;background:#121722;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .dual-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;border-bottom:1px solid var(--line)}
@@ -273,7 +274,9 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
     <section id="viewDual" class="dual-view" hidden>
       <div class="dual-toolbar">
         <label>第一视角<select id="dualFirstSel"></select></label>
+        <button id="dualFirstClipBtn" type="button" class="btn small dual-clip-btn" title="从第一视角回放截取片段，去片段批注界面批注">✂ 选片段</button>
         <label>全局回放<select id="dualGlobalSel"></select></label>
+        <button id="dualGlobalClipBtn" type="button" class="btn small dual-clip-btn" title="从全局回放截取片段，去片段批注界面批注">✂ 选片段</button>
         <button id="dualImportBtn" type="button" class="btn small">＋ 导入视频</button>
         <span id="dualHint"></span>
       </div>
@@ -1146,8 +1149,8 @@ function renderClipHint() {
   if (ac) { el.textContent = '当前片段：' + (ac.title || '片段') + '（已插入，可在右侧批注）'; return; }
   const s = clipSel.start, e = clipSel.end;
   if (s == null && e == null) { el.textContent = '暂停到合适位置，点「取当前为起点」和「取当前为终点」'; return; }
-  if (s == null) { el.textContent = '还差起点'; return; }
-  if (e == null) { el.textContent = '还差终点'; return; }
+  if (s == null) { el.textContent = '还差起点：暂停到合适位置，点「取当前为起点」'; return; }
+  if (e == null) { el.textContent = '起点 ' + fmtTimecode(s) + '，播到终点后点「取当前为终点」'; return; }
   if (!(e > s)) { el.textContent = '终点要大于起点'; return; }
   el.textContent = '已选 ' + fmtTimecode(s) + '–' + fmtTimecode(e) + '，点「＋ 插入片段」后就能批注';
 }
@@ -1345,6 +1348,29 @@ function setMode(next) {
   if (pane.parentElement !== host) host.appendChild(pane);
   if (mode !== 'dual') setTab('stage');
   renderAll();
+}
+// 从双视角某一路视频的当前时间开始截片段：跳到片段批注界面并预选该视频与起点
+function clipFromDual(role) {
+  const m = currentMatch();
+  const label = role === 'first' ? '第一视角回放' : '全局回放';
+  if (!m) { alert('先新建或选择一个对局'); return; }
+  const id = role === 'first' ? m.dual.firstId : m.dual.globalId;
+  const media = id ? m.media.find((x) => x.id === id && x.kind === 'video') : null;
+  if (!media) { alert('先在双视角上方给「' + label + '」选好视频'); return; }
+  if (!blobMap.has(media.id)) { alert('「' + label + '」的视频文件丢失了，请重新导入同名文件'); return; }
+  const v = role === 'first' ? dualV.first : dualV.global;
+  if (!v) { alert('「' + label + '」的视频还没就绪'); return; }
+  const d = Number.isFinite(v.duration) ? v.duration : 0;
+  let ct = v.currentTime || 0;
+  if (d > 0) ct = Math.min(ct, d);
+  ct = Math.max(0, Math.round(ct * 10) / 10);
+  setMode('clip');
+  activeClipId = null;
+  clipSel = { sourceId: media.id, start: ct, end: null };
+  clipBuiltKey = '';
+  renderAll();
+  if (clipVideoEl) { try { clipVideoEl.currentTime = ct; } catch (e) {} }
+  updateClipUI();
 }
 
 /* ---------- actions ---------- */
@@ -1718,6 +1744,8 @@ $('#dualOffset').addEventListener('change', async (e) => {
 });
 $('#dualFirstRate').addEventListener('change', (e) => { setDualRate('first', Number(e.target.value)); });
 $('#dualGlobalRate').addEventListener('change', (e) => { setDualRate('global', Number(e.target.value)); });
+$('#dualFirstClipBtn').addEventListener('click', () => clipFromDual('first'));
+$('#dualGlobalClipBtn').addEventListener('click', () => clipFromDual('global'));
 $('#dualSeek').addEventListener('input', (e) => {
   const master = dualV.first || dualV.global;
   if (!master) return;
