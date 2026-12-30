@@ -243,7 +243,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
       </div>
     </div>
     <div id="modeBar" class="modebar">
-      <button type="button" class="mode-btn active" data-mode="single">单画面批注</button>
+      <button type="button" class="mode-btn active" data-mode="single" title="上传结算界面当封面">封面</button>
       <button type="button" class="mode-btn" data-mode="dual">双视角</button>
       <button type="button" class="mode-btn" data-mode="clip">片段批注</button>
     </div>
@@ -647,9 +647,17 @@ function renderStage() {
   });
 
   if (!m.media.length) {
-    viewer.appendChild(emptyState('导入录屏或照片开始复盘', '点右上「导入录屏/照片」，或把文件拖到这里'));
+    const coverEmpty = emptyState('上传结算界面当封面', '点下面按钮选结算截图，或把截图拖到这里');
+    const coverBtn = document.createElement('button');
+    coverBtn.type = 'button';
+    coverBtn.className = 'btn primary';
+    coverBtn.textContent = '＋ 上传结算截图';
+    coverBtn.style.marginTop = '12px';
+    coverBtn.onclick = (e) => { e.stopPropagation(); $('#fileInput').click(); };
+    coverEmpty.appendChild(coverBtn);
+    viewer.appendChild(coverEmpty);
     $('#timelineWrap').classList.add('hidden');
-    $('#noteTarget').textContent = '先导入素材';
+    $('#noteTarget').textContent = '先上传封面';
     return;
   }
 
@@ -697,7 +705,7 @@ function renderStage() {
     const img = document.createElement('img');
     img.src = url; img.alt = media.name;
     viewer.appendChild(img);
-    $('#noteTarget').textContent = '照片批注';
+    $('#noteTarget').textContent = '封面批注';
   }
 }
 
@@ -726,7 +734,7 @@ function renderNotes() {
         ? '这个片段还没有批注。\n在片段关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。'
         : '先在上方选好素材和起止时间，点「＋ 插入片段」，再给这个片段写批注。';
     } else {
-      p.textContent = '还没有批注。\n在视频关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。';
+      p.textContent = '还没有批注。\n封面可写一句总结：这局打得怎么样、下次重点练什么。';
     }
     list.appendChild(p);
     return;
