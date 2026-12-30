@@ -661,6 +661,12 @@ body.dual-pure-on #viewDual .dual-ambient{
 body.dual-pure-on #viewDual .dual-box video{
   position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;object-fit:contain;background:transparent !important;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
 }
+/* 纯享模式只保留画面：隐藏所有原生控件条，单击播放/暂停、双击全屏 */
+body.dual-pure-on #viewDual .dual-box video{cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls,
+body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls-enclosure,
+body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls-panel,
+body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls-start-playback-button{display:none !important;opacity:0 !important;-webkit-appearance:none !important}
 body.dual-pure-on #viewDual .dual-box .empty-state{
   background:#000;color:#c9d2e2;border:0;padding:0 16px;text-align:center;
 }
@@ -1804,6 +1810,17 @@ function makeDualBox(box, mediaId, label, role, rate) {
   const v = document.createElement('video');
   v.controls = true; v.preload = 'metadata'; v.src = url; v.playsInline = true; v.setAttribute('playsinline', '');
   v._ambient = amb;
+  // 纯享模式隐藏原生控件后：单击播放/暂停两路，双击全屏放大当前这一路
+  let pureTapTimer = null;
+  v.addEventListener('click', () => {
+    if (!document.body.classList.contains('dual-pure-on')) return;
+    if (pureTapTimer) {
+      clearTimeout(pureTapTimer); pureTapTimer = null;
+      toggleDualPureFullscreen(v);
+      return;
+    }
+    pureTapTimer = setTimeout(() => { pureTapTimer = null; toggleDualPurePlayback(); }, 240);
+  });
   const r0 = normalizeRate(rate);
   v._appliedRate = r0;
   try { v.defaultPlaybackRate = r0; v.playbackRate = r0; } catch (e) {}
@@ -1884,6 +1901,7 @@ function renderDual(force) {
   dualBuiltKey = key;
   dualV.first = makeDualBox($('#dualFirstBox'), m.dual.firstId, '第一视角', 'first', m.dual.firstRate);
   dualV.global = makeDualBox($('#dualGlobalBox'), m.dual.globalId, '全局回放', 'global', m.dual.globalRate);
+  syncDualPureVideoControls(document.body.classList.contains('dual-pure-on'));
   $('#dualHint').textContent = '';
   syncDualRateUI();
   updateDualUI();
@@ -2342,6 +2360,57 @@ function showDualPureExit() {
   if (dualPureExitTimer) clearTimeout(dualPureExitTimer);
   dualPureExitTimer = setTimeout(() => b.classList.remove('show'), 2800);
 }
+// 纯享模式只显示两段画面：去掉原生控件条；单击播放/暂停，双击全屏放大
+function syncDualPureVideoControls(on) {
+  [dualV.first, dualV.global].forEach((v) => {
+    if (!v) return;
+    try {
+      if (on) {
+        v.controls = false;
+        v.removeAttribute('controls');
+      } else {
+        v.controls = true;
+        v.setAttribute('controls', '');
+      }
+    } catch (e) {}
+  });
+}
+function toggleDualPurePlayback() {
+  const vs = [dualV.first, dualV.global].filter(Boolean);
+  if (!vs.length) return;
+  const anyPlaying = vs.some((v) => !v.paused && !v.ended);
+  if (anyPlaying) {
+    vs.forEach((v) => { try { v.pause(); } catch (e) {} });
+  } else {
+    vs.forEach((v) => {
+      try {
+        if (v.ended || (Number.isFinite(v.duration) && v.duration > 0 && v.currentTime >= v.duration - 0.06)) v.currentTime = 0;
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    });
+  }
+}
+function toggleDualPureFullscreen(v) {
+  if (!v) return;
+  const d = document;
+  try {
+    const cur = d.fullscreenElement || d.webkitFullscreenElement;
+    if (cur === v) {
+      if (d.exitFullscreen) d.exitFullscreen().catch(() => {});
+      else if (d.webkitExitFullscreen) d.webkitExitFullscreen();
+      return;
+    }
+  } catch (e) {}
+  // iPad / iPhone Safari 使用视频元素自带的 webkitEnterFullscreen
+  try {
+    if (typeof v.webkitEnterFullscreen === 'function') { v.webkitEnterFullscreen(); return; }
+  } catch (e) {}
+  try {
+    if (typeof v.requestFullscreen === 'function') { v.requestFullscreen().catch(() => {}); return; }
+  } catch (e) {}
+  try { if (typeof v.webkitRequestFullscreen === 'function') v.webkitRequestFullscreen(); } catch (e) {}
+}
 let dualWorkbench = false;
 function updateIpadPure() {
   const m = currentMatch();
@@ -2352,6 +2421,7 @@ function updateIpadPure() {
   const on = mode === 'dual' && rolesReady && !dualWorkbench;
   const was = document.body.classList.contains('dual-pure-on');
   document.body.classList.toggle('dual-pure-on', on);
+  syncDualPureVideoControls(on);
   const b = $('#dualPureExit');
   if (!on && b) b.classList.remove('show');
   if (on && !was) showDualPureExit();
