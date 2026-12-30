@@ -99,6 +99,53 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .note-edit:hover{color:var(--accent)}
 .note-text{font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;cursor:text}
 .empty-tip{color:var(--muted);font-size:12px;line-height:1.7;padding:6px 2px;white-space:pre-line}
+[hidden]{display:none!important}
+
+/* ---------- 模式切换条 ---------- */
+.modebar{flex:none;display:flex;align-items:center;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line);background:#121720;overflow-x:auto}
+.mode-btn{flex:none;background:none;border:1px solid transparent;color:var(--muted);padding:5px 13px;border-radius:999px;font-size:13px;white-space:nowrap}
+.mode-btn:hover{color:var(--text)}
+.mode-btn.active{background:#232b3c;border-color:#3a4560;color:var(--accent);font-weight:700}
+
+/* ---------- 双视角 ---------- */
+.dual-view{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px 16px;min-height:0;min-width:0;overflow-y:auto}
+.dual-toolbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.dual-toolbar label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dual-toolbar select{background:#0f131c;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;max-width:230px;min-width:0}
+.dual-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dual-card{display:flex;flex-direction:column;min-height:0;min-width:0;background:#121722;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dual-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;border-bottom:1px solid var(--line)}
+.dual-badge{color:var(--accent);font-weight:700;white-space:nowrap}
+.dual-info{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.dual-box{flex:1;min-height:0;position:relative;background:#05070b;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dual-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;outline:none}
+.dual-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.dual-bar label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}
+.dual-bar input[type=number]{width:70px;background:#0f131c;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 6px;font:inherit;font-size:12px}
+.dual-bar .dual-seek{flex:1;min-width:140px;accent-color:var(--accent)}
+#dualHint{font-size:12px;color:var(--accent)}
+
+/* ---------- 片段批注 ---------- */
+.clip-view{flex:1;display:flex;min-height:0;min-width:0}
+.clip-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 16px;overflow-y:auto}
+.clip-builder{flex:none;display:flex;flex-direction:column;gap:8px}
+.clip-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.clip-field{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.clip-field select,.clip-field input.tc{background:#0f131c;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.clip-field select{max-width:200px;min-width:0}
+.clip-field input.tc{width:88px;font-variant-numeric:tabular-nums}
+.clip-field input[type=checkbox],.dual-bar input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+.clip-hint{font-size:12px;color:var(--accent);line-height:1.5}
+.clip-main .viewer{flex:0 0 auto;height:clamp(200px,40vh,450px);min-height:0}
+.clip-main .viewer video{width:100%;height:100%}
+.range-band{display:none;position:absolute;top:0;bottom:0;background:rgba(232,180,74,.16);border-left:2px solid var(--accent);border-right:2px solid var(--accent);pointer-events:none;z-index:1}
+.clip-list-head{flex:none;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.clip-list{flex:none;display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto;padding-right:2px}
+.clip-card{display:flex;align-items:center;gap:8px;background:#1b2230;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+.clip-card.active{border-color:var(--accent);background:#242836}
+.clip-card-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.clip-card-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip-card-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:1179px){
   .menu-btn{display:inline-flex}
   .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;width:280px;max-width:82vw;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 30px rgba(0,0,0,.5);padding-top:max(16px,env(safe-area-inset-top))}
@@ -131,6 +178,24 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   .mobile-nav button.active{color:var(--accent);font-weight:700}
   body.tab-notes .stage{display:none}
   body:not(.tab-notes) .notes-pane{display:none}
+  body.tab-notes .clip-main{display:none}
+  body.mode-dual .mobile-nav{display:none}
+  .modebar{padding:6px 8px;gap:4px}
+  .mode-btn{padding:6px 12px}
+  .clip-main{padding:8px;gap:8px}
+  .clip-main .viewer{height:clamp(190px,38vh,380px)}
+  .clip-main input,.clip-main select{font-size:16px}
+  .clip-field input.tc{width:92px}
+  .dual-view{padding:8px}
+  .dual-toolbar select{max-width:170px}
+  .dual-bar .btn{padding:7px 10px}
+  .dual-bar input[type=number]{font-size:16px;width:84px}
+}
+@media (max-width:640px){
+  .dual-grid{grid-template-columns:1fr;flex:none}
+  .dual-card{flex:none}
+  .dual-box{flex:none;aspect-ratio:16/9;min-height:0}
+  .dual-view{overflow-y:auto}
 }
 </style>
 </head>
@@ -158,7 +223,12 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
         <button id="exportBtn" class="btn export-btn export-top" title="把本局批注导出为文本">导出批注</button>
       </div>
     </div>
-    <div class="workspace">
+    <div id="modeBar" class="modebar">
+      <button type="button" class="mode-btn active" data-mode="single">单画面批注</button>
+      <button type="button" class="mode-btn" data-mode="dual">双视角</button>
+      <button type="button" class="mode-btn" data-mode="clip">片段批注</button>
+    </div>
+    <div id="viewSingle" class="workspace">
       <section class="stage">
         <div id="viewer" class="viewer"></div>
         <div id="timelineWrap" class="timeline-wrap hidden">
@@ -170,7 +240,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
         </div>
         <div id="mediaStrip" class="media-strip"></div>
       </section>
-      <aside class="notes-pane">
+      <aside id="notesPane" class="notes-pane">
         <div class="note-form">
           <div class="note-head">
             <span id="noteTarget">先导入素材</span>
@@ -193,6 +263,63 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
         <div id="noteList" class="note-list"></div>
       </aside>
     </div>
+    <section id="viewDual" class="dual-view" hidden>
+      <div class="dual-toolbar">
+        <label>第一视角<select id="dualFirstSel"></select></label>
+        <label>全局回放<select id="dualGlobalSel"></select></label>
+        <button id="dualImportBtn" type="button" class="btn small">＋ 导入视频</button>
+        <span id="dualHint"></span>
+      </div>
+      <div class="dual-grid">
+        <div class="dual-card">
+          <div class="dual-head"><span class="dual-badge">第一视角回放</span><span id="dualFirstInfo" class="dual-info"></span></div>
+          <div id="dualFirstBox" class="dual-box"></div>
+        </div>
+        <div class="dual-card">
+          <div class="dual-head"><span class="dual-badge">全局回放</span><span id="dualGlobalInfo" class="dual-info"></span></div>
+          <div id="dualGlobalBox" class="dual-box"></div>
+        </div>
+      </div>
+      <div class="dual-bar">
+        <button id="dualPlayBtn" type="button" class="btn primary small">▶ 同时播放</button>
+        <button id="dualPauseBtn" type="button" class="btn small">⏸ 同时暂停</button>
+        <button id="dualRestartBtn" type="button" class="btn small">⏮ 从头</button>
+        <label><input type="checkbox" id="dualSyncCheck" checked> 同步进度</label>
+        <label>全局偏移<input id="dualOffset" type="number" step="0.1" value="0">秒</label>
+        <input id="dualSeek" class="dual-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="同步进度">
+        <span id="dualTime" class="time-label">00:00 / 00:00</span>
+      </div>
+    </section>
+    <section id="viewClip" class="clip-view" hidden>
+      <div class="clip-main">
+        <div class="clip-builder">
+          <div class="clip-row">
+            <label class="clip-field">素材<select id="clipSourceSel"></select></label>
+            <label class="clip-field">起点<input id="clipStartInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
+            <label class="clip-field">终点<input id="clipEndInput" class="tc" placeholder="00:00.0" autocomplete="off"></label>
+            <button id="clipInsertBtn" type="button" class="btn primary small">＋ 插入片段</button>
+            <button id="clipPreviewBtn" type="button" class="btn small" title="只在所选时段内播放">▶ 播选段</button>
+          </div>
+          <div class="clip-row">
+            <button id="clipSetStartBtn" type="button" class="btn small">取当前为起点</button>
+            <button id="clipSetEndBtn" type="button" class="btn small">取当前为终点</button>
+            <label class="clip-field"><input type="checkbox" id="clipLoopCheck" checked> 循环所选时段</label>
+            <span id="clipHint" class="clip-hint"></span>
+          </div>
+        </div>
+        <div id="clipViewer" class="viewer clip-viewer"></div>
+        <div id="clipTimelineWrap" class="timeline-wrap hidden">
+          <div id="clipTrack" class="track">
+            <div id="clipRangeBand" class="range-band"></div>
+            <div id="clipProgress" class="progress"></div>
+            <div id="clipMarkers"></div>
+          </div>
+          <div id="clipTimeLabel" class="time-label">00:00 / 00:00</div>
+        </div>
+        <div class="clip-list-head"><span>已插入的片段<span id="clipCount"></span></span></div>
+        <div id="clipList" class="clip-list"></div>
+      </div>
+    </section>
     <nav id="mobileNav" class="mobile-nav">
       <button type="button" data-tab="stage" class="active">画面</button>
       <button type="button" data-tab="notes">批注</button>
@@ -226,6 +353,14 @@ const urlMap = new Map();    // mediaId -> objectURL
 let videoEl = null;
 let duration = 0;
 let busy = false;
+let mode = 'single';          // single | dual | clip
+let activeClipId = null;
+let clipSel = { sourceId: null, start: null, end: null };
+let clipVideoEl = null;
+let clipDur = 0;
+let clipBuiltKey = '';
+let dualBuiltKey = '';
+const dualV = { first: null, global: null };
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -314,6 +449,52 @@ function getUrl(id) {
   return u;
 }
 
+function fmtTimecode(t) {
+  t = Math.max(0, Number(t) || 0);
+  const tenths = Math.round(t * 10);
+  const m = Math.floor(tenths / 600);
+  const s = (tenths - m * 600) / 10;
+  return pad2(m) + ':' + s.toFixed(1).padStart(4, '0');
+}
+function parseTime(str) {
+  str = String(str || '').trim();
+  if (!str) return null;           // 空 = 未设置
+  const parts = str.split(':');
+  if (parts.some((p) => p.trim() === '')) return NaN;
+  let sec = 0;
+  for (const p of parts) {
+    const n = Number(p.trim());
+    if (!Number.isFinite(n) || n < 0) return NaN;
+    sec = sec * 60 + n;
+  }
+  return sec;
+}
+function ensureMatchShape(m) {
+  if (!m) return;
+  if (!Array.isArray(m.annotations)) m.annotations = [];
+  if (!Array.isArray(m.media)) m.media = [];
+  if (!Array.isArray(m.clips)) m.clips = [];
+  if (!m.dual || typeof m.dual !== 'object') m.dual = { firstId: null, globalId: null, offset: 0 };
+  if (typeof m.dual.offset !== 'number' || !Number.isFinite(m.dual.offset)) m.dual.offset = 0;
+  if (m.dual.firstId === undefined) m.dual.firstId = null;
+  if (m.dual.globalId === undefined) m.dual.globalId = null;
+}
+function activeClip() {
+  const m = currentMatch();
+  if (!m || !activeClipId) return null;
+  return m.clips.find((c) => c.id === activeClipId) || null;
+}
+function canAnnotate() {
+  const m = currentMatch();
+  if (!m) return false;
+  if (mode === 'single') return !!(activeMediaId && blobMap.has(activeMediaId));
+  if (mode === 'clip') {
+    const c = activeClip();
+    return !!(c && blobMap.has(c.mediaId) && m.media.some((x) => x.id === c.mediaId));
+  }
+  return false;
+}
+
 function guessKind(name) {
   const ext = (name.split('.').pop() || '').toLowerCase();
   const v = ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi', 'flv', 'wmv', 'mpg', 'mpeg', '3gp'];
@@ -344,7 +525,7 @@ function renderSidebar() {
     item.className = 'match-item' + (m.id === currentId ? ' active' : '');
     const t = document.createElement('div'); t.className = 't'; t.textContent = m.title;
     const s = document.createElement('div'); s.className = 's';
-    s.textContent = '批注 ' + m.annotations.length + ' · 素材 ' + m.media.length;
+    s.textContent = '批注 ' + m.annotations.length + ' · 素材 ' + m.media.length + (m.clips && m.clips.length ? ' · 片段 ' + m.clips.length : '');
     item.append(t, s);
     item.onclick = () => selectMatch(m.id);
     list.appendChild(item);
@@ -358,7 +539,7 @@ function renderHeader() {
   $('#deleteMatchBtn').disabled = !m;
   $('#exportBtn').disabled = !m;
   $('#exportBtn2').disabled = !m;
-  $('#addNoteBtn').disabled = !m || !m.media.length || !blobMap.has(activeMediaId);
+  $('#addNoteBtn').disabled = !canAnnotate();
 }
 
 function updateTimeUI() {
@@ -368,7 +549,7 @@ function updateTimeUI() {
   $('#timeLabel').textContent = fmt(cur) + ' / ' + fmt(d);
   $('#progress').style.width = (d > 0 ? Math.min(100, (cur / d) * 100) : 0) + '%';
   const media = currentMedia();
-  if (media && media.kind === 'video') $('#noteTarget').textContent = '当前 ' + fmt(cur);
+  if (mode === 'single' && media && media.kind === 'video') $('#noteTarget').textContent = '当前 ' + fmt(cur);
 }
 
 function renderMarkers() {
@@ -377,6 +558,7 @@ function renderMarkers() {
   const m = currentMatch();
   if (!m || !videoEl || !(duration > 0)) return;
   m.annotations.forEach((a) => {
+    if (a.clipId) return;
     if (a.mediaId !== activeMediaId || a.time == null) return;
     const b = document.createElement('button');
     b.className = 'marker';
@@ -489,21 +671,38 @@ function renderStage() {
   }
 }
 
+function visibleNotes() {
+  const m = currentMatch();
+  if (!m) return [];
+  if (mode === 'clip') {
+    const c = activeClip();
+    return c ? m.annotations.filter((a) => a.clipId === c.id) : [];
+  }
+  return m.annotations.filter((a) => !a.clipId);
+}
+
 function renderNotes() {
   const m = currentMatch();
   const list = $('#noteList');
   list.innerHTML = '';
-  $('#noteCount').textContent = m ? m.annotations.length + ' 条' : '';
+  const items = visibleNotes();
+  $('#noteCount').textContent = m ? items.length + ' 条' : '';
 
-  if (!m || !m.annotations.length) {
+  if (!m || !items.length) {
     const p = document.createElement('div');
     p.className = 'empty-tip';
-    p.textContent = '还没有批注。\n在视频关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。';
+    if (mode === 'clip') {
+      p.textContent = activeClip()
+        ? '这个片段还没有批注。\n在片段关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。'
+        : '先在上方选好素材和起止时间，点「＋ 插入片段」，再给这个片段写批注。';
+    } else {
+      p.textContent = '还没有批注。\n在视频关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。';
+    }
     list.appendChild(p);
     return;
   }
 
-  const sorted = [...m.annotations].sort((a, b) => {
+  const sorted = [...items].sort((a, b) => {
     const ta = a.time == null ? Number.MAX_SAFE_INTEGER : a.time;
     const tb = b.time == null ? Number.MAX_SAFE_INTEGER : b.time;
     return ta - tb;
@@ -523,26 +722,34 @@ function renderNotes() {
     top.appendChild(tag);
 
     const media = m.media.find((x) => x.id === a.mediaId);
+    const clip = a.clipId ? (m.clips || []).find((c) => c.id === a.clipId) : null;
 
     const jump = document.createElement('button');
     jump.className = 'note-jump';
-    jump.title = '跳到这条批注';
-    if (a.time != null) {
+    if (clip && a.time != null) {
+      const rel = Math.max(0, Math.min(clip.end, a.time) - clip.start);
+      jump.textContent = '▶ ' + fmt(rel);
+      jump.title = '跳到这条批注（片段内 ' + fmt(rel) + ' · 原片 ' + fmt(a.time) + '）';
+    } else if (a.time != null) {
       jump.textContent = '▶ ' + fmt(a.time);
+      jump.title = '跳到这条批注';
     } else if (media && media.kind === 'image') {
       jump.textContent = '🖼 查看照片';
+      jump.title = '查看照片';
     } else {
       jump.textContent = '原素材已移除';
+      jump.title = '原素材已移除';
       jump.disabled = true;
     }
     jump.onclick = () => jumpToAnnotation(a);
     top.appendChild(jump);
 
-    if (media && m.media.length > 1) {
+    const srcText = clip ? clip.title : (media ? media.name : '');
+    if (srcText && (clip || m.media.length > 1)) {
       const src = document.createElement('span');
       src.className = 'note-src';
-      src.textContent = media.name;
-      src.title = media.name;
+      src.textContent = srcText;
+      src.title = srcText;
       top.appendChild(src);
     }
 
@@ -577,11 +784,443 @@ function renderNotes() {
   });
 }
 
+/* ---------- 双视角回放 ---------- */
+function dualKey(m) {
+  if (!m) return '';
+  return [m.id, m.dual.firstId || '', blobMap.has(m.dual.firstId) ? '1' : '0', m.dual.globalId || '', blobMap.has(m.dual.globalId) ? '1' : '0'].join('|');
+}
+function fillDualSelect(sel, m, selected) {
+  sel.innerHTML = '';
+  const vids = m ? m.media.filter((x) => x.kind === 'video') : [];
+  if (!vids.length) {
+    const o = document.createElement('option'); o.value = ''; o.textContent = '（先导入视频）';
+    sel.appendChild(o); return;
+  }
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '未选择';
+  sel.appendChild(o0);
+  vids.forEach((x) => {
+    const o = document.createElement('option'); o.value = x.id; o.textContent = x.name;
+    sel.appendChild(o);
+  });
+  sel.value = vids.some((x) => x.id === selected) ? selected : '';
+}
+function makeDualBox(box, mediaId, label) {
+  const m = currentMatch();
+  box.innerHTML = '';
+  if (!mediaId) {
+    box.appendChild(emptyState('未选择' + label, '在上方下拉框里选一个视频'));
+    return null;
+  }
+  const media = m && m.media.find((x) => x.id === mediaId && x.kind === 'video');
+  if (!media) {
+    box.appendChild(emptyState('视频已不存在', '请重新选择' + label));
+    return null;
+  }
+  const url = getUrl(mediaId);
+  if (!url) {
+    box.appendChild(emptyState('视频文件丢失', '请重新导入：' + media.name));
+    return null;
+  }
+  const v = document.createElement('video');
+  v.controls = true; v.preload = 'metadata'; v.src = url; v.playsInline = true; v.setAttribute('playsinline', '');
+  v.addEventListener('timeupdate', updateDualUI);
+  v.addEventListener('loadedmetadata', () => {
+    if (!Number.isFinite(v.duration)) {
+      // 浏览器录屏生成的 WebM 常见 duration=Infinity：跳到末尾让浏览器算出真实时长
+      let done = false;
+      const finish = () => {
+        if (done) return; done = true;
+        v.removeEventListener('durationchange', onDur);
+        v.removeEventListener('timeupdate', onDur);
+        try { v.currentTime = 0; } catch (e) {}
+        updateDualUI();
+      };
+      const onDur = () => { if (Number.isFinite(v.duration)) finish(); };
+      v.addEventListener('durationchange', onDur);
+      v.addEventListener('timeupdate', onDur);
+      try { v.currentTime = 1e7; } catch (e) { finish(); }
+      setTimeout(finish, 1800);
+    }
+    updateDualUI();
+  });
+  v.addEventListener('seeked', updateDualUI);
+  v.addEventListener('play', updateDualUI);
+  v.addEventListener('pause', updateDualUI);
+  box.appendChild(v);
+  return v;
+}
+function updateDualUI() {
+  if (mode !== 'dual') return;
+  const f = dualV.first, g = dualV.global;
+  const master = f || g;
+  const t = master ? (master.currentTime || 0) : 0;
+  const d = master ? (Number.isFinite(master.duration) ? master.duration : 0) : 0;
+  $('#dualTime').textContent = fmt(t) + ' / ' + fmt(d);
+  const seek = $('#dualSeek');
+  if (document.activeElement !== seek) seek.value = d > 0 ? Math.round(Math.min(1, t / d) * 1000) : 0;
+}
+function renderDual(force) {
+  const m = currentMatch();
+  $('#dualFirstSel') && fillDualSelect($('#dualFirstSel'), m, m ? m.dual.firstId : '');
+  fillDualSelect($('#dualGlobalSel'), m, m ? m.dual.globalId : '');
+  if (!m) {
+    dualBuiltKey = '';
+    dualV.first = null; dualV.global = null;
+    makeDualBox($('#dualFirstBox'), null, '第一视角');
+    makeDualBox($('#dualGlobalBox'), null, '全局回放');
+    $('#dualFirstInfo').textContent = '';
+    $('#dualGlobalInfo').textContent = '';
+    updateDualUI();
+    return;
+  }
+  const fMedia = m.media.find((x) => x.id === m.dual.firstId);
+  const gMedia = m.media.find((x) => x.id === m.dual.globalId);
+  $('#dualFirstInfo').textContent = fMedia ? fMedia.name : '';
+  $('#dualGlobalInfo').textContent = gMedia ? gMedia.name : '';
+  $('#dualOffset').value = m.dual.offset || 0;
+  const key = dualKey(m);
+  if (!force && key === dualBuiltKey) { updateDualUI(); return; }
+  dualBuiltKey = key;
+  dualV.first = makeDualBox($('#dualFirstBox'), m.dual.firstId, '第一视角');
+  dualV.global = makeDualBox($('#dualGlobalBox'), m.dual.globalId, '全局回放');
+  $('#dualHint').textContent = '';
+  updateDualUI();
+}
+function dualPlayAll() {
+  const m = currentMatch();
+  if (!m) return;
+  const f = dualV.first, g = dualV.global;
+  if (!f && !g) { $('#dualHint').textContent = '先给两个窗口选好视频'; return; }
+  if ($('#dualSyncCheck').checked && f && g) {
+    const off = Number(m.dual.offset) || 0;
+    const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
+    try { g.currentTime = Math.max(0, Math.min(gd, (f.currentTime || 0) + off)); } catch (e) {}
+  }
+  [f, g].forEach((v) => {
+    if (!v) return;
+    try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  });
+}
+function dualPauseAll() {
+  [dualV.first, dualV.global].forEach((v) => { if (v) { try { v.pause(); } catch (e) {} } });
+  updateDualUI();
+}
+function dualSeekBoth(t) {
+  const m = currentMatch();
+  if (!m) return;
+  const f = dualV.first, g = dualV.global;
+  const sync = $('#dualSyncCheck').checked;
+  const off = Number(m.dual.offset) || 0;
+  if (f) { try { f.currentTime = t; } catch (e) {} }
+  if (g) {
+    let gt = t;
+    if (sync) gt = t + off;
+    else if (f) return; // 不同步：滑条只控制第一视角
+    const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
+    try { g.currentTime = Math.max(0, Math.min(gd, gt)); } catch (e) {}
+  }
+  updateDualUI();
+}
+
+/* ---------- 片段批注 ---------- */
+function clipKey(m) {
+  return (m ? m.id : '') + '|' + (clipSel.sourceId || '') + '|' + (blobMap.has(clipSel.sourceId) ? '1' : '0');
+}
+function clipSeek(t) {
+  if (!clipVideoEl) return;
+  try { clipVideoEl.currentTime = Math.max(0, Number(t) || 0); } catch (e) {}
+  updateClipUI();
+}
+function waitForClipVideoReady() {
+  return new Promise((resolve) => {
+    if (!clipVideoEl || clipVideoEl.readyState >= 1) return resolve();
+    let done = false;
+    const finish = () => { if (done) return; done = true; resolve(); };
+    clipVideoEl.addEventListener('loadedmetadata', finish, { once: true });
+    setTimeout(finish, 1500);
+  });
+}
+function clipEnforceRange(v) {
+  if (!v || v.paused) return;
+  if (clipSel.start == null || clipSel.end == null || !(clipSel.end > clipSel.start)) return;
+  if (v.currentTime >= clipSel.end - 0.02) {
+    if ($('#clipLoopCheck').checked) { try { v.currentTime = clipSel.start; } catch (e) {} }
+    else {
+      v.pause();
+      try { v.currentTime = clipSel.end; } catch (e) {}
+      updateClipUI();
+    }
+  } else if (v.currentTime < clipSel.start - 0.05) {
+    try { v.currentTime = clipSel.start; } catch (e) {}
+  }
+}
+function updateClipUI() {
+  const wrap = $('#clipTimelineWrap');
+  if (!clipVideoEl) {
+    wrap.classList.add('hidden');
+    $('#clipTimeLabel').textContent = '00:00 / 00:00';
+    $('#clipProgress').style.width = '0%';
+    $('#clipRangeBand').style.display = 'none';
+    if (mode === 'clip') $('#noteTarget').textContent = '先插入片段';
+    return;
+  }
+  wrap.classList.remove('hidden');
+  const d = clipDur || (Number.isFinite(clipVideoEl.duration) ? clipVideoEl.duration : 0);
+  const cur = clipVideoEl.currentTime || 0;
+  $('#clipTimeLabel').textContent = fmt(cur) + ' / ' + fmt(d);
+  $('#clipProgress').style.width = (d > 0 ? Math.min(100, (cur / d) * 100) : 0) + '%';
+  const band = $('#clipRangeBand');
+  if (clipSel.start != null && clipSel.end != null && clipSel.end > clipSel.start && d > 0) {
+    band.style.display = 'block';
+    band.style.left = Math.min(100, Math.max(0, (clipSel.start / d) * 100)) + '%';
+    band.style.width = Math.min(100, Math.max(0, ((clipSel.end - clipSel.start) / d) * 100)) + '%';
+  } else band.style.display = 'none';
+  if (mode === 'clip') {
+    const ac = activeClip();
+    if (ac) {
+      const rel = Math.max(0, Math.min(ac.end, cur) - ac.start);
+      $('#noteTarget').textContent = '片段内 ' + fmt(rel);
+    } else $('#noteTarget').textContent = '选好起止后点插入片段';
+  }
+}
+function renderClipMarkers() {
+  const box = $('#clipMarkers');
+  box.innerHTML = '';
+  const m = currentMatch();
+  const ac = activeClip();
+  if (!m || !ac || !clipVideoEl) return;
+  const d = clipDur || (Number.isFinite(clipVideoEl.duration) ? clipVideoEl.duration : 0);
+  if (!(d > 0)) return;
+  m.annotations.forEach((a) => {
+    if (a.clipId !== ac.id || a.time == null) return;
+    const b = document.createElement('button');
+    b.className = 'marker';
+    b.style.left = Math.min(100, Math.max(0, (a.time / d) * 100)) + '%';
+    b.title = '片段内 ' + fmt(Math.max(0, a.time - ac.start)) + ' · ' + a.tag + (a.text ? '：' + a.text : '');
+    b.onclick = (e) => { e.stopPropagation(); clipSeek(a.time); };
+    box.appendChild(b);
+  });
+}
+function renderClipList() {
+  const box = $('#clipList');
+  box.innerHTML = '';
+  const m = currentMatch();
+  const clips = m ? m.clips : [];
+  $('#clipCount').textContent = clips.length ? '（' + clips.length + '）' : '';
+  if (!clips.length) {
+    const p = document.createElement('div');
+    p.className = 'empty-tip';
+    p.textContent = '还没有片段。选好素材和起止时间，点「＋ 插入片段」。';
+    box.appendChild(p);
+    return;
+  }
+  clips.forEach((c) => {
+    const media = m.media.find((x) => x.id === c.mediaId);
+    const card = document.createElement('div');
+    card.className = 'clip-card' + (c.id === activeClipId ? ' active' : '');
+    card.dataset.id = c.id;
+    card.onclick = () => selectClip(c.id);
+    const main = document.createElement('div');
+    main.className = 'clip-card-main';
+    const title = document.createElement('div');
+    title.className = 'clip-card-title';
+    title.textContent = c.title || '片段';
+    const sub = document.createElement('div');
+    sub.className = 'clip-card-sub';
+    sub.textContent = fmtTimecode(c.start) + '–' + fmtTimecode(c.end) + ' · 时长 ' + fmt(c.end - c.start) + (media ? ' · ' + media.name : ' · 素材已移除');
+    main.append(title, sub);
+    card.appendChild(main);
+    const edit = document.createElement('button');
+    edit.className = 'note-edit';
+    edit.textContent = '✎';
+    edit.title = '重命名片段';
+    edit.onclick = async (e) => {
+      e.stopPropagation();
+      const v = prompt('给这个片段起个名字', c.title || '');
+      if (v === null) return;
+      const nm = v.trim();
+      if (!nm) return;
+      c.title = nm;
+      await saveMatch(m);
+      renderClipList();
+      renderClipHint();
+      renderNotes();
+    };
+    const del = document.createElement('button');
+    del.className = 'note-del';
+    del.textContent = '✕';
+    del.title = '删除片段';
+    del.onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm('删除片段「' + (c.title || '片段') + '」？它下面的批注也会一起删除。')) return;
+      m.clips = m.clips.filter((x) => x.id !== c.id);
+      m.annotations = m.annotations.filter((a) => a.clipId !== c.id);
+      if (activeClipId === c.id) { activeClipId = null; clipSel = { sourceId: null, start: null, end: null }; }
+      await saveMatch(m);
+      renderAll();
+    };
+    card.append(edit, del);
+    box.appendChild(card);
+  });
+}
+function renderClipHint() {
+  const el = $('#clipHint');
+  const m = currentMatch();
+  if (!m) { el.textContent = ''; return; }
+  if (!m.media.some((x) => x.kind === 'video')) { el.textContent = '先在上方「导入录屏/照片」导入视频'; return; }
+  const ac = activeClip();
+  if (ac) { el.textContent = '当前片段：' + (ac.title || '片段') + '（已插入，可在右侧批注）'; return; }
+  const s = clipSel.start, e = clipSel.end;
+  if (s == null && e == null) { el.textContent = '暂停到合适位置，点「取当前为起点」和「取当前为终点」'; return; }
+  if (s == null) { el.textContent = '还差起点'; return; }
+  if (e == null) { el.textContent = '还差终点'; return; }
+  if (!(e > s)) { el.textContent = '终点要大于起点'; return; }
+  el.textContent = '已选 ' + fmtTimecode(s) + '–' + fmtTimecode(e) + '，点「＋ 插入片段」后就能批注';
+}
+function renderClipViewer() {
+  const m = currentMatch();
+  const box = $('#clipViewer');
+  const key = clipKey(m);
+  if (key === clipBuiltKey) return;
+  clipBuiltKey = key;
+  box.innerHTML = '';
+  clipVideoEl = null;
+  clipDur = 0;
+  if (!m) { box.appendChild(emptyState('还没有对局', '点左侧「＋ 新对局」')); return; }
+  if (!clipSel.sourceId) { box.appendChild(emptyState('还没有视频素材', '点右上「导入录屏/照片」导入视频')); return; }
+  const media = m.media.find((x) => x.id === clipSel.sourceId && x.kind === 'video');
+  if (!media) { box.appendChild(emptyState('素材已移除', '请重新选择视频')); return; }
+  const url = getUrl(media.id);
+  if (!url) { box.appendChild(emptyState('视频文件丢失', '请重新导入：' + media.name)); return; }
+  const v = document.createElement('video');
+  v.controls = true; v.preload = 'metadata'; v.src = url; v.playsInline = true; v.setAttribute('playsinline', '');
+  v.addEventListener('loadedmetadata', () => {
+    if (clipVideoEl !== v) return;
+    const apply = () => {
+      if (clipVideoEl !== v) return;
+      clipDur = Number.isFinite(v.duration) ? v.duration : 0;
+      if (clipSel.start != null) { try { v.currentTime = clipSel.start; } catch (e) {} }
+      updateClipUI();
+      renderClipMarkers();
+    };
+    if (Number.isFinite(v.duration)) { apply(); return; }
+    // WebM（尤其浏览器录屏生成）可能先报 Infinity：跳到末尾逼浏览器算出真实时长，再回到起点
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      v.removeEventListener('durationchange', onDur);
+      v.removeEventListener('timeupdate', onDur);
+      apply();
+    };
+    const onDur = () => { if (Number.isFinite(v.duration)) finish(); };
+    v.addEventListener('durationchange', onDur);
+    v.addEventListener('timeupdate', onDur);
+    try { v.currentTime = 1e7; } catch (e) { finish(); }
+    setTimeout(finish, 1800);
+  });
+  v.addEventListener('timeupdate', () => { if (clipVideoEl !== v) return; updateClipUI(); clipEnforceRange(v); });
+  v.addEventListener('play', () => {
+    if (clipVideoEl !== v) return;
+    if (clipSel.start != null && clipSel.end != null && clipSel.end > clipSel.start) {
+      if (v.currentTime < clipSel.start - 0.05 || v.currentTime >= clipSel.end - 0.02) {
+        try { v.currentTime = clipSel.start; } catch (e) {}
+      }
+    }
+  });
+  v.addEventListener('seeked', updateClipUI);
+  v.addEventListener('error', () => {
+    if (clipVideoEl !== v) return;
+    clipVideoEl = null; clipDur = 0; clipBuiltKey = '';
+    box.innerHTML = '';
+    box.appendChild(emptyState('这个视频格式浏览器放不了', '建议转成 MP4 / WebM 后重新导入：' + media.name));
+    updateClipUI();
+  });
+  box.appendChild(v);
+  clipVideoEl = v;
+  updateClipUI();
+}
+function renderClip() {
+  const m = currentMatch();
+  const ac = activeClip();
+  if (ac) clipSel = { sourceId: ac.mediaId, start: ac.start, end: ac.end };
+  const sel = $('#clipSourceSel');
+  sel.innerHTML = '';
+  const vids = m ? m.media.filter((x) => x.kind === 'video') : [];
+  if (!vids.length) {
+    const o = document.createElement('option');
+    o.value = ''; o.textContent = '（先导入视频素材）';
+    sel.appendChild(o);
+    if (clipSel.sourceId) { clipSel = { sourceId: null, start: null, end: null }; activeClipId = null; }
+  } else {
+    vids.forEach((v) => {
+      const o = document.createElement('option');
+      o.value = v.id; o.textContent = v.name;
+      sel.appendChild(o);
+    });
+    if (!clipSel.sourceId || !vids.some((v) => v.id === clipSel.sourceId)) {
+      clipSel = { sourceId: vids[0].id, start: null, end: null };
+      activeClipId = null;
+    }
+    sel.value = clipSel.sourceId;
+  }
+  $('#clipStartInput').value = clipSel.start != null ? fmtTimecode(clipSel.start) : '';
+  $('#clipEndInput').value = clipSel.end != null ? fmtTimecode(clipSel.end) : '';
+  renderClipList();
+  renderClipViewer();
+  updateClipUI();
+  renderClipMarkers();
+  renderClipHint();
+  renderHeader();
+}
+function selectClip(id) {
+  const m = currentMatch();
+  const c = m && m.clips.find((x) => x.id === id);
+  if (!c) return;
+  activeClipId = c.id;
+  clipSel = { sourceId: c.mediaId, start: c.start, end: c.end };
+  renderAll();
+  clipSeek(c.start);
+  setTab('stage');
+}
+async function insertClip() {
+  const m = currentMatch();
+  if (!m) { alert('先新建或选择一个对局'); return; }
+  if (!clipSel.sourceId || !blobMap.has(clipSel.sourceId)) { alert('先在上方选一个有文件的视频素材'); return; }
+  const media = m.media.find((x) => x.id === clipSel.sourceId);
+  if (!media) { alert('素材已移除'); return; }
+  const s = clipSel.start, e = clipSel.end;
+  if (s == null || e == null) { alert('请先设置起点和终点'); return; }
+  if (!(e > s)) { alert('终点必须大于起点'); return; }
+  const d = clipDur || 0;
+  if (d > 0 && e > d + 0.05) { alert('终点超出视频时长'); return; }
+  const st = Math.round(Math.max(0, s) * 10) / 10;
+  const en = Math.round(Math.min(d > 0 ? d : e, e) * 10) / 10;
+  if (!(en > st)) { alert('片段太短：至少 0.1 秒'); return; }
+  const clip = { id: uid(), title: '片段 ' + (m.clips.length + 1), mediaId: media.id, start: st, end: en, createdAt: Date.now() };
+  m.clips.push(clip);
+  activeClipId = clip.id;
+  clipSel = { sourceId: clip.mediaId, start: clip.start, end: clip.end };
+  await saveMatch(m);
+  renderAll();
+  clipSeek(clip.start);
+  setTab('stage');
+}
+function refreshNotesUI() {
+  renderNotes();
+  renderSidebar();
+  renderHeader();
+  if (mode === 'single') renderMarkers();
+  else if (mode === 'clip') renderClipMarkers();
+}
+
 function renderAll() {
   renderSidebar();
   renderHeader();
-  renderStage();
+  if (mode === 'single') renderStage();
+  else if (mode === 'dual') renderDual();
+  else renderClip();
   renderNotes();
+  renderHeader();
 }
 
 function flashNote(id) {
@@ -601,6 +1240,39 @@ function setTab(tab) {
 function closeSidebar() { document.body.classList.remove('sidebar-open'); }
 function openSidebar() { document.body.classList.add('sidebar-open'); }
 
+function pauseForMode(m) {
+  if (m === 'single' && videoEl) { try { videoEl.pause(); } catch (e) {} }
+  if (m === 'dual') [dualV.first, dualV.global].forEach((v) => { if (v) { try { v.pause(); } catch (e) {} } });
+  if (m === 'clip' && clipVideoEl) { try { clipVideoEl.pause(); } catch (e) {} }
+}
+function resetViewState() {
+  pauseForMode(mode);
+  activeClipId = null;
+  clipSel = { sourceId: null, start: null, end: null };
+  clipBuiltKey = '';
+  clipVideoEl = null;
+  clipDur = 0;
+  dualBuiltKey = '';
+  dualV.first = null;
+  dualV.global = null;
+}
+function setMode(next) {
+  if (!['single', 'dual', 'clip'].includes(next)) next = 'single';
+  pauseForMode(mode);
+  mode = next;
+  document.body.classList.remove('mode-single', 'mode-dual', 'mode-clip');
+  document.body.classList.add('mode-' + mode);
+  document.querySelectorAll('#modeBar .mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+  $('#viewSingle').hidden = mode !== 'single';
+  $('#viewDual').hidden = mode !== 'dual';
+  $('#viewClip').hidden = mode !== 'clip';
+  const pane = $('#notesPane');
+  const host = mode === 'clip' ? $('#viewClip') : $('#viewSingle');
+  if (pane.parentElement !== host) host.appendChild(pane);
+  if (mode !== 'dual') setTab('stage');
+  renderAll();
+}
+
 /* ---------- actions ---------- */
 async function selectMatch(id) {
   closeSidebar();
@@ -609,16 +1281,18 @@ async function selectMatch(id) {
   if (!m) return;
   currentId = id;
   activeMediaId = m.media[0] ? m.media[0].id : null;
+  resetViewState();
   await loadBlobs(m);
   renderAll();
 }
 
 async function newMatch() {
   if (!hasStore()) { alert('本地存储不可用，无法保存对局'); return; }
-  const rec = { id: uid(), title: '对局 ' + (matches.length + 1), createdAt: Date.now(), annotations: [], media: [] };
+  const rec = { id: uid(), title: '对局 ' + (matches.length + 1), createdAt: Date.now(), annotations: [], media: [], clips: [], dual: { firstId: null, globalId: null, offset: 0 } };
   matches.unshift(rec);
   currentId = rec.id;
   activeMediaId = null;
+  resetViewState();
   if (db) { try { await dbPut('matches', rec); } catch (e) { console.error(e); } } else writeLocal();
   await loadBlobs(rec);
   renderAll();
@@ -656,6 +1330,7 @@ async function deleteMatch() {
   if (!db) writeLocal();
   currentId = matches[0] ? matches[0].id : null;
   activeMediaId = null;
+  resetViewState();
   const nm = currentMatch();
   if (nm && nm.media.length) activeMediaId = nm.media[0].id;
   await loadBlobs(nm);
@@ -674,9 +1349,16 @@ async function removeMedia(id) {
   if (!m) return;
   const mm = m.media.find((x) => x.id === id);
   if (!mm) return;
-  if (!confirm('移除素材「' + mm.name + '」？它上面的批注也会一起删除。')) return;
+  if (!confirm('移除素材「' + mm.name + '」？相关片段和批注也会一起删除。')) return;
   m.media = m.media.filter((x) => x.id !== id);
   m.annotations = m.annotations.filter((a) => a.mediaId !== id);
+  m.clips = m.clips.filter((c) => c.mediaId !== id);
+  if (m.dual.firstId === id) m.dual.firstId = null;
+  if (m.dual.globalId === id) m.dual.globalId = null;
+  if (activeClipId && !m.clips.some((c) => c.id === activeClipId)) {
+    activeClipId = null;
+    clipSel = { sourceId: null, start: null, end: null };
+  }
   if (db) { try { await dbDel('blobs', id); } catch (e) { /* ignore */ } }
   blobMap.delete(id);
   if (urlMap.has(id)) { URL.revokeObjectURL(urlMap.get(id)); urlMap.delete(id); }
@@ -696,6 +1378,7 @@ async function importFiles(fileList) {
   setHint('正在导入素材…');
   let firstNewId = null;
   let failed = 0;
+  const importedVideoIds = [];
   for (const file of files) {
     const kind = file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'image' : guessKind(file.name);
     const existing = m.media.find((x) => x.name === file.name && x.size === (file.size || 0) && x.kind === kind);
@@ -712,9 +1395,25 @@ async function importFiles(fileList) {
       m.media.push({ id: id, name: file.name, kind: kind, mime: file.type || '', size: file.size || 0 });
       blobMap.set(id, file);
     }
+    if (kind === 'video') importedVideoIds.push(id);
     if (!firstNewId) firstNewId = id;
   }
   await saveMatch(m);
+  if (importedVideoIds.length) {
+    if (mode === 'dual') {
+      for (const id of importedVideoIds) {
+        if (!m.media.some((x) => x.id === id && x.kind === 'video')) continue;
+        if (!m.dual.firstId || !m.media.some((x) => x.id === m.dual.firstId)) m.dual.firstId = id;
+        else if (!m.dual.globalId || !m.media.some((x) => x.id === m.dual.globalId)) m.dual.globalId = id;
+      }
+      await saveMatch(m);
+    } else if (mode === 'clip') {
+      if (!clipSel.sourceId || !m.media.some((x) => x.id === clipSel.sourceId)) {
+        clipSel = { sourceId: importedVideoIds[0], start: null, end: null };
+        activeClipId = null;
+      }
+    }
+  }
   if (firstNewId) activeMediaId = firstNewId;
   busy = false;
   renderAll();
@@ -726,30 +1425,33 @@ async function importFiles(fileList) {
 
 async function addAnnotation() {
   const m = currentMatch();
-  const media = currentMedia();
   if (!m) { alert('先新建或选择一个对局'); return; }
-  if (!media) { alert('先导入录屏或照片'); return; }
-  if (!getUrl(media.id)) { alert('素材文件已丢失，请先重新导入：' + media.name); return; }
   const rawTag = $('#tagInput').value.trim();
   const text = $('#noteText').value.trim();
   if (!rawTag && !text) { $('#noteText').focus(); return; }
-  let time = null;
-  if (media.kind === 'video') time = videoEl ? Math.round((videoEl.currentTime || 0) * 10) / 10 : 0;
-  const ann = {
-    id: uid(),
-    mediaId: media.id,
-    time: time,
-    tag: rawTag || '待改进',
-    text: text,
-    createdAt: Date.now()
-  };
+  let ann;
+  if (mode === 'clip') {
+    const c = activeClip();
+    if (!c) { alert('先选好起止时间并点「＋ 插入片段」'); return; }
+    const media = m.media.find((x) => x.id === c.mediaId);
+    if (!media) { alert('片段对应的素材已移除'); return; }
+    if (!getUrl(media.id)) { alert('素材文件已丢失，请先重新导入：' + media.name); return; }
+    let t = clipVideoEl ? (clipVideoEl.currentTime || 0) : c.start;
+    t = Math.max(c.start, Math.min(c.end, t));
+    ann = { id: uid(), mediaId: media.id, clipId: c.id, time: Math.round(t * 10) / 10, tag: rawTag || '待改进', text: text, createdAt: Date.now() };
+  } else {
+    const media = currentMedia();
+    if (!media) { alert('先导入录屏或照片'); return; }
+    if (!getUrl(media.id)) { alert('素材文件已丢失，请先重新导入：' + media.name); return; }
+    let time = null;
+    if (media.kind === 'video') time = videoEl ? Math.round((videoEl.currentTime || 0) * 10) / 10 : 0;
+    ann = { id: uid(), mediaId: media.id, time: time, tag: rawTag || '待改进', text: text, createdAt: Date.now() };
+  }
   m.annotations.push(ann);
   await saveMatch(m);
   $('#noteText').value = '';
   $('#tagInput').value = '';
-  renderMarkers();
-  renderNotes();
-  renderSidebar();
+  refreshNotesUI();
 }
 
 async function deleteAnnotation(id) {
@@ -758,9 +1460,7 @@ async function deleteAnnotation(id) {
   if (!confirm('删除这条批注？')) return;
   m.annotations = m.annotations.filter((a) => a.id !== id);
   await saveMatch(m);
-  renderMarkers();
-  renderNotes();
-  renderSidebar();
+  refreshNotesUI();
 }
 
 async function editAnnotation(id) {
@@ -771,7 +1471,7 @@ async function editAnnotation(id) {
   if (val === null) return;
   a.text = val.trim();
   await saveMatch(m);
-  renderNotes();
+  refreshNotesUI();
 }
 
 function waitForVideoReady() {
@@ -787,6 +1487,20 @@ function waitForVideoReady() {
 async function jumpToAnnotation(a) {
   const m = currentMatch();
   if (!m) return;
+  if (mode === 'clip') {
+    const c = a.clipId ? m.clips.find((x) => x.id === a.clipId) : null;
+    if (!c) { alert('找不到这条批注对应的片段（可能已移除）'); return; }
+    if (activeClipId !== c.id || clipSel.sourceId !== c.mediaId) {
+      activeClipId = c.id;
+      clipSel = { sourceId: c.mediaId, start: c.start, end: c.end };
+      renderAll();
+    }
+    await waitForClipVideoReady();
+    if (a.time != null) clipSeek(a.time);
+    setTab('stage');
+    flashNote(a.id);
+    return;
+  }
   const media = m.media.find((x) => x.id === a.mediaId);
   if (!media) { alert('找不到这条批注对应的素材（可能已移除）'); return; }
   if (a.mediaId !== activeMediaId) {
@@ -809,13 +1523,32 @@ function exportNotes() {
   lines.push('# ' + m.title + ' · 复盘批注');
   lines.push('导出时间：' + new Date().toLocaleString());
   lines.push('');
-  const sorted = [...m.annotations].sort((a, b) => (a.time == null ? 9e9 : a.time) - (b.time == null ? 9e9 : b.time));
-  if (!sorted.length) lines.push('（暂无批注）');
-  sorted.forEach((a) => {
-    const media = m.media.find((x) => x.id === a.mediaId);
-    const where = a.time != null ? fmt(a.time) : '照片';
-    lines.push('[' + where + '] [' + a.tag + ']' + (media ? ' (' + media.name + ')' : '') + ' ' + (a.text || ''));
-  });
+  const byTime = (a, b) => (a.time == null ? 9e9 : a.time) - (b.time == null ? 9e9 : b.time);
+  const singles = m.annotations.filter((a) => !a.clipId).sort(byTime);
+  if (singles.length) {
+    singles.forEach((a) => {
+      const media = m.media.find((x) => x.id === a.mediaId);
+      const where = a.time != null ? fmt(a.time) : '照片';
+      lines.push('[' + where + '] [' + a.tag + ']' + (media ? ' (' + media.name + ')' : '') + ' ' + (a.text || ''));
+    });
+  } else if (!m.clips.length) {
+    lines.push('（暂无批注）');
+  }
+  if (m.clips.length) {
+    lines.push('');
+    lines.push('# 片段批注');
+    m.clips.forEach((c) => {
+      const media = m.media.find((x) => x.id === c.mediaId);
+      lines.push('');
+      lines.push('## ' + (c.title || '片段') + '（原片 ' + fmtTimecode(c.start) + '–' + fmtTimecode(c.end) + '，时长 ' + fmt(c.end - c.start) + (media ? '，' + media.name : '') + '）');
+      const ns = m.annotations.filter((a) => a.clipId === c.id).sort(byTime);
+      if (!ns.length) lines.push('（暂无批注）');
+      ns.forEach((a) => {
+        const rel = Math.max(0, Math.min(c.end, a.time == null ? c.start : a.time) - c.start);
+        lines.push('  [' + fmt(rel) + '] [' + a.tag + '] ' + (a.text || ''));
+      });
+    });
+  }
   const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -858,6 +1591,133 @@ viewerEl.addEventListener('drop', async (e) => {
   }
 });
 
+/* ---------- 模式切换 / 双视角 / 片段批注：事件 ---------- */
+$('#modeBar').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (b) setMode(b.dataset.mode);
+});
+$('#dualImportBtn').addEventListener('click', () => $('#fileInput').click());
+$('#dualFirstSel').addEventListener('change', async (e) => {
+  const m = currentMatch();
+  if (!m) return;
+  m.dual.firstId = e.target.value || null;
+  await saveMatch(m);
+  renderDual(true);
+});
+$('#dualGlobalSel').addEventListener('change', async (e) => {
+  const m = currentMatch();
+  if (!m) return;
+  m.dual.globalId = e.target.value || null;
+  await saveMatch(m);
+  renderDual(true);
+});
+$('#dualPlayBtn').addEventListener('click', dualPlayAll);
+$('#dualPauseBtn').addEventListener('click', dualPauseAll);
+$('#dualRestartBtn').addEventListener('click', () => {
+  [dualV.first, dualV.global].forEach((v) => { if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} } });
+  updateDualUI();
+});
+$('#dualSyncCheck').addEventListener('change', () => {
+  const m = currentMatch();
+  const f = dualV.first, g = dualV.global;
+  if (m && $('#dualSyncCheck').checked && f && g) {
+    const off = Number(m.dual.offset) || 0;
+    const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
+    try { g.currentTime = Math.max(0, Math.min(gd, (f.currentTime || 0) + off)); } catch (e) {}
+  }
+  updateDualUI();
+});
+$('#dualOffset').addEventListener('change', async (e) => {
+  const m = currentMatch();
+  if (!m) return;
+  const n = parseFloat(e.target.value);
+  m.dual.offset = Number.isFinite(n) ? n : 0;
+  e.target.value = m.dual.offset;
+  await saveMatch(m);
+  const f = dualV.first, g = dualV.global;
+  if ($('#dualSyncCheck').checked && f && g) {
+    const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
+    try { g.currentTime = Math.max(0, Math.min(gd, (f.currentTime || 0) + m.dual.offset)); } catch (err) {}
+  }
+  updateDualUI();
+});
+$('#dualSeek').addEventListener('input', (e) => {
+  const master = dualV.first || dualV.global;
+  if (!master) return;
+  const d = Number.isFinite(master.duration) ? master.duration : 0;
+  if (!(d > 0)) return;
+  dualSeekBoth((Number(e.target.value) / 1000) * d);
+});
+
+$('#clipSourceSel').addEventListener('change', (e) => {
+  activeClipId = null;
+  clipSel = { sourceId: e.target.value || null, start: null, end: null };
+  renderAll();
+});
+$('#clipSetStartBtn').addEventListener('click', () => {
+  const v = clipVideoEl;
+  if (!v) { alert('先在上方选一个有文件的视频素材'); return; }
+  const t = Math.round((v.currentTime || 0) * 10) / 10;
+  clipSel.start = t;
+  if (clipSel.end != null && clipSel.end <= t) clipSel.end = null;
+  activeClipId = null;
+  renderAll();
+});
+$('#clipSetEndBtn').addEventListener('click', () => {
+  const v = clipVideoEl;
+  if (!v) { alert('先在上方选一个有文件的视频素材'); return; }
+  const t = Math.round((v.currentTime || 0) * 10) / 10;
+  clipSel.end = t;
+  if (clipSel.start != null && clipSel.start >= t) clipSel.start = null;
+  activeClipId = null;
+  renderAll();
+});
+$('#clipInsertBtn').addEventListener('click', insertClip);
+$('#clipPreviewBtn').addEventListener('click', () => {
+  const v = clipVideoEl;
+  if (!v) { alert('先在上方选一个有文件的视频素材'); return; }
+  if (clipSel.start == null) { $('#clipHint').textContent = '先设置起点（取当前为起点或手动输入）'; return; }
+  try { v.currentTime = clipSel.start; } catch (e) {}
+  const p = v.play();
+  if (p && p.catch) p.catch(() => {});
+});
+function onClipTimeInput(which) {
+  const el = which === 'start' ? $('#clipStartInput') : $('#clipEndInput');
+  const fallback = which === 'start' ? clipSel.start : clipSel.end;
+  const raw = parseTime(el.value);
+  if (raw === null) {
+    if (which === 'start') clipSel.start = null; else clipSel.end = null;
+    activeClipId = null;
+    renderAll();
+    return;
+  }
+  if (!Number.isFinite(raw)) {
+    $('#clipHint').textContent = '时间格式看不懂：用 秒 或 分:秒，如 1:25.3';
+    el.value = fallback != null ? fmtTimecode(fallback) : '';
+    return;
+  }
+  let t = Math.max(0, raw);
+  if (clipDur > 0) t = Math.min(clipDur, t);
+  t = Math.round(t * 10) / 10;
+  if (which === 'start') {
+    clipSel.start = t;
+    if (clipSel.end != null && clipSel.end <= t) clipSel.end = null;
+  } else {
+    clipSel.end = t;
+    if (clipSel.start != null && clipSel.start >= t) clipSel.start = null;
+  }
+  activeClipId = null;
+  renderAll();
+}
+$('#clipStartInput').addEventListener('change', () => onClipTimeInput('start'));
+$('#clipEndInput').addEventListener('change', () => onClipTimeInput('end'));
+$('#clipTrack').addEventListener('click', (e) => {
+  if (!clipVideoEl || !(clipDur > 0)) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = (e.clientX - rect.left) / rect.width;
+  clipSeek(Math.max(0, Math.min(clipDur, ratio * clipDur)));
+});
+
 $('#noteText').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
@@ -876,15 +1736,23 @@ window.addEventListener('keydown', (e) => {
   if (e.code !== 'Space') return;
   const t = document.activeElement && document.activeElement.tagName;
   if (t === 'INPUT' || t === 'TEXTAREA' || t === 'BUTTON' || t === 'SELECT' || t === 'VIDEO') return;
-  if (videoEl) {
+  if (mode === 'single' && videoEl) {
     e.preventDefault();
     if (videoEl.paused) videoEl.play().catch(() => {}); else videoEl.pause();
+  } else if (mode === 'clip' && clipVideoEl) {
+    e.preventDefault();
+    if (clipVideoEl.paused) { const p = clipVideoEl.play(); if (p && p.catch) p.catch(() => {}); } else clipVideoEl.pause();
+  } else if (mode === 'dual') {
+    e.preventDefault();
+    const anyPlaying = (dualV.first && !dualV.first.paused) || (dualV.global && !dualV.global.paused);
+    if (anyPlaying) dualPauseAll(); else dualPlayAll();
   }
 });
 
 /* ---------- init ---------- */
 async function init() {
   // 先立即渲染，避免数据库未就绪时界面空白
+  document.body.classList.add('mode-single');
   renderAll();
   setHint('正在检查本地存储…');
   try { db = await openDB(); } catch (e) { db = null; }
@@ -903,12 +1771,9 @@ async function init() {
     }
   }
   matches.sort((a, b) => b.createdAt - a.createdAt);
-  matches.forEach((m) => {
-    if (!Array.isArray(m.annotations)) m.annotations = [];
-    if (!Array.isArray(m.media)) m.media = [];
-  });
+  matches.forEach((m) => ensureMatchShape(m));
   if (hasStore() && !matches.length) {
-    const rec = { id: uid(), title: '对局 1', createdAt: Date.now(), annotations: [], media: [] };
+    const rec = { id: uid(), title: '对局 1', createdAt: Date.now(), annotations: [], media: [], clips: [], dual: { firstId: null, globalId: null, offset: 0 } };
     matches = [rec];
     if (db) { try { await dbPut('matches', rec); } catch (e) { /* ignore */ } } else writeLocal();
   }
@@ -922,6 +1787,20 @@ async function init() {
   await loadBlobs(m);
   renderAll();
 }
+
+// 双视角同步播放时，每 0.8 秒轻微校正一次全局回放偏移
+setInterval(() => {
+  if (mode !== 'dual' || !$('#dualSyncCheck').checked) return;
+  const m = currentMatch();
+  const f = dualV.first, g = dualV.global;
+  if (!m || !f || !g) return;
+  if (f.paused || g.paused) return;
+  const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
+  const want = Math.max(0, Math.min(gd, (f.currentTime || 0) + (Number(m.dual.offset) || 0)));
+  if (Math.abs((g.currentTime || 0) - want) > 0.4) {
+    try { g.currentTime = want; } catch (e) {}
+  }
+}, 800);
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
