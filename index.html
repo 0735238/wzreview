@@ -908,7 +908,7 @@ html.ipad-device .dual-pure-btn{display:none !important}
       </div>
       <div id="syncBackupInfo" class="sync-backup-info">正在读取云端备份状态…</div>
       <ol class="sync-steps">
-        <li>电脑用 <b>「王者复盘（同步版）」</b> 打开并上传视频。</li>
+        <li>电脑用 <b>「王者复盘」</b> 打开并上传视频。</li>
         <li>iPad 连同一个 Wi‑Fi，用 Safari 打开上面的地址（可添加到主屏幕）。</li>
         <li>任一端新增/删除对局、片段、批注，另一端约 1–2 秒自动更新。</li>
       </ol>
@@ -1164,7 +1164,7 @@ async function pushServerState() {
       if (mergedConflict) applyServerState({ version: syncVersion, matches }, false);
     } catch (e) {
       syncPending = true; syncOnline = false;
-      setHint('同步中断：请确认电脑开着「同步版」，并与本设备在同一 Wi-Fi');
+      setHint('同步中断：请确认电脑开着「王者复盘」，并与本设备在同一 Wi-Fi');
       const sb = $('#syncBtn'); if (sb) sb.classList.add('sync-offline');
     } finally {
       syncPushing = null;
@@ -1217,7 +1217,7 @@ async function syncTick() {
     }
   } catch (e) {
     syncOnline = false;
-    setHint('同步中断：请确认电脑开着「同步版」，并与本设备在同一 Wi-Fi');
+      setHint('同步中断：请确认电脑开着「王者复盘」，并与本设备在同一 Wi-Fi');
     const sb = $('#syncBtn'); if (sb) sb.classList.add('sync-offline');
   }
   syncBusy = false;
@@ -3205,7 +3205,7 @@ async function initSyncMode() {
   renderAll();
   if (syncStateLoaded) { syncOnline = true; syncOnlineHint(); }
   else {
-    setHint('连不上电脑同步服务：请用电脑「同步版」启动，并保证在同一 Wi-Fi');
+    setHint('连不上电脑数据服务：请先在电脑上打开「王者复盘」，并保证在同一 Wi-Fi');
     if (sb) sb.classList.add('sync-offline');
   }
   startSyncPolling();
