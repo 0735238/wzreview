@@ -629,6 +629,7 @@ html.ipad-device body:not(.dual-pure-on) #viewDual .dual-box{flex:none;width:100
 
 /* ===== iPad 双视角纯享：上方第一人称，下方全局，两路视频占满屏幕 ===== */
 .dual-pure-exit{display:none}
+.dual-ambient{display:none}
 body.dual-pure-on{background:#000;overflow:hidden;overscroll-behavior:none}
 body.dual-pure-on #viewDual{
   position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;background:#000;scrollbar-width:none;
@@ -648,14 +649,17 @@ body.dual-pure-on #viewDual .dual-grid{
   flex:1 1 auto;min-height:0;width:100%;height:100%;display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:var(--pure-gap,6px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;background:#000;overflow:hidden;
 }
 body.dual-pure-on #viewDual .dual-card{
-  flex:0 0 auto !important;display:block !important;width:var(--pure-w1,100%) !important;height:var(--pure-h1,auto) !important;min-height:0;max-width:100%;max-height:100%;background:#000 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:hidden;--role:#000;
+  flex:0 0 auto !important;display:block !important;width:100% !important;height:var(--pure-h1,auto) !important;min-height:0;max-width:100%;max-height:100%;background:#000 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:hidden;--role:#000;
 }
-body.dual-pure-on #viewDual .dual-card.global{width:var(--pure-w2,100%) !important;height:var(--pure-h2,auto) !important}
+body.dual-pure-on #viewDual .dual-card.global{width:100% !important;height:var(--pure-h2,auto) !important}
 body.dual-pure-on #viewDual .dual-box{
   flex:none !important;width:100% !important;height:100% !important;min-height:0;aspect-ratio:auto !important;border-radius:0 !important;background:#000 !important;overflow:hidden;position:relative !important;display:block !important;
 }
+body.dual-pure-on #viewDual .dual-ambient{
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(24px) brightness(.4) saturate(1.35);transform:scale(1.22);transform-origin:center;pointer-events:none;z-index:0;opacity:.95;
+}
 body.dual-pure-on #viewDual .dual-box video{
-  position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#000;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
+  position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;object-fit:contain;background:transparent !important;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
 }
 body.dual-pure-on #viewDual .dual-box .empty-state{
   background:#000;color:#c9d2e2;border:0;padding:0 16px;text-align:center;
@@ -1792,8 +1796,14 @@ function makeDualBox(box, mediaId, label, role, rate) {
     box.appendChild(emptyState('视频文件丢失', '请重新导入：' + media.name));
     return null;
   }
+  // 纯享模式的环境填充画布：用同一段视频的模糊画面填满左右空余，避免黑边。
+  const amb = document.createElement('canvas');
+  amb.className = 'dual-ambient';
+  amb.setAttribute('aria-hidden', 'true');
+  box.appendChild(amb);
   const v = document.createElement('video');
   v.controls = true; v.preload = 'metadata'; v.src = url; v.playsInline = true; v.setAttribute('playsinline', '');
+  v._ambient = amb;
   const r0 = normalizeRate(rate);
   v._appliedRate = r0;
   try { v.defaultPlaybackRate = r0; v.playbackRate = r0; } catch (e) {}
@@ -1832,6 +1842,8 @@ function makeDualBox(box, mediaId, label, role, rate) {
   v.addEventListener('seeked', updateDualUI);
   v.addEventListener('play', updateDualUI);
   v.addEventListener('pause', updateDualUI);
+  v.addEventListener('loadeddata', () => paintDualAmbient(v));
+  v.addEventListener('seeked', () => paintDualAmbient(v));
   box.appendChild(v);
   return v;
 }
@@ -2321,6 +2333,7 @@ function resetViewState() {
 }
 let dualPureExitTimer = null;
 let dualPureFitTimer = null;
+let dualAmbientTimer = null;
 function showDualPureExit() {
   if (!document.body.classList.contains('dual-pure-on')) return;
   const b = $('#dualPureExit');
@@ -2348,13 +2361,31 @@ function updateIpadPure() {
 }
 function clearDualPureFit() {
   if (dualPureFitTimer) { clearTimeout(dualPureFitTimer); dualPureFitTimer = null; }
+  if (dualAmbientTimer) { clearInterval(dualAmbientTimer); dualAmbientTimer = null; }
   const grid = document.querySelector('#viewDual .dual-grid');
-  if (grid) ['--pure-w1', '--pure-h1', '--pure-w2', '--pure-h2', '--pure-gap'].forEach((k) => grid.style.removeProperty(k));
+  if (grid) ['--pure-w1', '--pure-h1', '--pure-w2', '--pure-h2', '--pure-gap', '--pure-sharp-w1', '--pure-sharp-w2'].forEach((k) => grid.style.removeProperty(k));
 }
 function scheduleDualPureFit() {
   if (dualPureFitTimer) clearTimeout(dualPureFitTimer);
   requestAnimationFrame(fitDualPureStage);
   dualPureFitTimer = setTimeout(fitDualPureStage, 220);
+}
+function paintDualAmbient(v) {
+  const c = v && v._ambient;
+  if (!v || !c || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return;
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  const cw = 320, ch = 180;
+  if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  const ar = v.videoWidth / v.videoHeight, cr = cw / ch;
+  let sw, sh, sx, sy;
+  if (ar > cr) { sh = v.videoHeight; sw = sh * cr; sx = (v.videoWidth - sw) / 2; sy = 0; }
+  else { sw = v.videoWidth; sh = sw / cr; sx = 0; sy = (v.videoHeight - sh) / 2; }
+  try { ctx.drawImage(v, sx, sy, sw, sh, 0, 0, cw, ch); } catch (e) {}
+}
+function paintAllDualAmbient() {
+  paintDualAmbient(dualV.first);
+  paintDualAmbient(dualV.global);
 }
 // 双视角纯享自适应：按两段视频真实宽高比，把两段完整放进同一屏（不滚动、不裁切）。
 // 第一视角超宽（如手机横屏 2.18:1）时优先占满整行宽度；全局回放（如方形地图 0.97:1）在剩余高度内尽量放大并居中。
@@ -2407,6 +2438,10 @@ function fitDualPureStage() {
   grid.style.setProperty('--pure-h1', Math.max(1, h1) + 'px');
   grid.style.setProperty('--pure-w2', Math.max(1, w2) + 'px');
   grid.style.setProperty('--pure-h2', Math.max(1, h2) + 'px');
+  grid.style.setProperty('--pure-sharp-w1', Math.max(1, w1) + 'px');
+  grid.style.setProperty('--pure-sharp-w2', Math.max(1, w2) + 'px');
+  paintAllDualAmbient();
+  if (!dualAmbientTimer) dualAmbientTimer = setInterval(paintAllDualAmbient, 300);
 }
 function setMode(next) {
   if (!['single', 'dual', 'clip'].includes(next)) next = 'single';
