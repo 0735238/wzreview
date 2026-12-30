@@ -647,6 +647,27 @@ body.dual-pure-on .dual-pure-exit:active{opacity:1}
 .dual-pure-btn{border-color:rgba(242,193,90,.45);color:#f2c15a;background:rgba(242,193,90,.08)}
 .dual-pure-btn:hover{background:rgba(242,193,90,.16);border-color:rgba(242,193,90,.7)}
 html.ipad-device .dual-pure-btn{display:none !important}
+#syncBtn[hidden]{display:none !important}
+.sync-modal{max-width:560px}
+.sync-body{padding:4px 22px 20px;overflow:auto}
+.sync-urls{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.sync-url-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.sync-url-label{font-size:11px;letter-spacing:.08em;color:#93a0b5;flex:none;min-width:78px}
+.sync-url-code{flex:1;min-width:0;font:600 15px/1.35 ui-monospace,Consolas,monospace;color:#f3d48a;word-break:break-all;user-select:all}
+.sync-url-copy{flex:none;border:1px solid rgba(246,204,118,.4);background:rgba(246,204,118,.12);color:#f6cc76;border-radius:8px;padding:7px 11px;font-size:12px;cursor:pointer}
+.sync-url-copy:hover{background:rgba(246,204,118,.22)}
+.sync-qr-wrap{display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:12px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.06)}
+.sync-qr{width:132px;height:132px;border-radius:10px;background:#fff;flex:none}
+.sync-qr-tip{font-size:13px;line-height:1.65;color:#a8b4c6}
+.sync-backup-info{font-size:13px;line-height:1.65;color:#cbd5e4;background:rgba(38,158,111,.09);border:1px solid rgba(80,210,160,.25);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.sync-backup-info.warn{background:rgba(226,110,80,.09);border-color:rgba(255,140,110,.3);color:#f0b7a8}
+.sync-steps{margin:0 0 12px;padding-left:20px;color:#a8b4c6;font-size:13px;line-height:1.9}
+.sync-steps b{color:#f3d48a}
+.sync-note{font-size:12px;line-height:1.65;color:#7f8da3;border-top:1px solid rgba(255,255,255,.07);padding-top:10px}
+#syncBtn{display:inline-flex;align-items:center;gap:6px}
+#syncBtn::before{content:'';width:7px;height:7px;border-radius:50%;background:#f6cc76;box-shadow:0 0 8px rgba(246,204,118,.8)}
+#syncBtn.sync-offline::before{background:#ff7b6b;box-shadow:none}
+@media (max-width: 640px){.sync-body{padding:2px 14px 16px}.sync-url-label{min-width:64px}.sync-qr{width:110px;height:110px}}
 @media (max-width: 640px){.dual-pure-btn{display:none !important}}
 </style>
 </head>
@@ -670,6 +691,7 @@ html.ipad-device .dual-pure-btn{display:none !important}
         <button id="deleteMatchBtn" class="btn small danger" title="删除对局">删除</button>
       </div>
       <div class="actions">
+        <button id="syncBtn" type="button" class="btn small" title="多设备同步与云备份" hidden>同步</button>
         <button id="mediaManagerBtn" type="button" class="btn small" title="管理已导入的视频和图片"><span class="mm-long">素材管理</span><span class="mm-short">素材</span></button>
         <label class="btn primary">＋ 导入录屏/照片<input id="fileInput" type="file" accept="video/*,image/*" multiple hidden></label>
         <button id="exportBtn" class="btn export-btn export-top" title="把本局批注导出为文本">导出批注</button>
@@ -869,6 +891,31 @@ html.ipad-device .dual-pure-btn{display:none !important}
     <div class="media-modal-foot">删除视频后，用到它的片段和批注也会一起删掉；删了找不回来。</div>
   </div>
 </div>
+<div id="syncModal" class="modal-backdrop" hidden>
+  <div class="media-modal sync-modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="media-modal-head">
+      <div>
+        <h3 id="syncModalTitle" class="media-modal-title">多设备同步</h3>
+        <div id="syncModalSub" class="media-modal-sub">电脑上传，iPad 自动就能看</div>
+      </div>
+      <button id="syncModalClose" type="button" class="media-modal-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="sync-body">
+      <div id="syncUrls" class="sync-urls"></div>
+      <div class="sync-qr-wrap">
+        <img id="syncQr" class="sync-qr" alt="平板扫码打开" hidden>
+        <div class="sync-qr-tip">同一个 Wi‑Fi 下，<b>iPad 用 Safari 扫左边的码</b>，或直接输入上面的局域网地址。<br>电脑和 iPad 用的是同一份数据，<b>不用再传文件</b>。</div>
+      </div>
+      <div id="syncBackupInfo" class="sync-backup-info">正在读取云端备份状态…</div>
+      <ol class="sync-steps">
+        <li>电脑用 <b>「王者复盘（同步版）」</b> 打开并上传视频。</li>
+        <li>iPad 连同一个 Wi‑Fi，用 Safari 打开上面的地址（可添加到主屏幕）。</li>
+        <li>任一端新增/删除对局、片段、批注，另一端约 1–2 秒自动更新。</li>
+      </ol>
+      <div class="sync-note">电脑需保持开机并运行同步服务；仅限家庭 Wi‑Fi 使用，不要把地址暴露到公网。旧版单机 App 的数据与本版相互独立。</div>
+    </div>
+  </div>
+</div>
 <script>
 'use strict';
 
@@ -906,6 +953,18 @@ let clipDur = 0;
 let clipBuiltKey = '';
 let dualBuiltKey = '';
 const dualV = { first: null, global: null };
+let SYNC_MODE = false;
+let syncVersion = 0;
+let syncBusy = false;
+let syncPending = false;
+let syncPushing = null;
+let syncChangeSeq = 0;
+let syncPushTimer = null;
+let syncPollTimer = null;
+let syncOnline = false;
+let syncStateLoaded = false;
+let syncDirtyIds = new Set();
+let syncDeletedIds = new Set();
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -958,7 +1017,7 @@ function coverMedia() {
   if (!images.length) return null;
   return images.find((x) => x.id === activeMediaId) || images[0];
 }
-function hasStore() { return !!(db || lsOk); }
+function hasStore() { return !!(db || lsOk || SYNC_MODE); }
 function readLocal() {
   try {
     const raw = localStorage.getItem(LS_KEY);
@@ -972,14 +1031,286 @@ function writeLocal() {
 }
 async function saveMatch(m) {
   if (!m) return;
+  if (SYNC_MODE) {
+    syncDirtyIds.add(m.id);
+    syncDeletedIds.delete(m.id);
+    scheduleServerPush();
+    return;
+  }
   if (db) { try { await dbPut('matches', m); } catch (e) { console.error(e); } }
   else writeLocal();
 }
 function setHint(t) { $('#storageHint').textContent = t; }
 
+/* ---------- 多设备同步（由电脑上的 sync-server.mjs 提供 /api） ---------- */
+async function detectSyncServer() {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 1800);
+    const r = await fetch('/api/health?ts=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    clearTimeout(timer);
+    if (!r.ok) return false;
+    const j = await r.json();
+    return !!(j && j.ok && j.app === 'wzreview-sync');
+  } catch (e) { return false; }
+}
+function extMimeFromName(name) {
+  const n = String(name || '').toLowerCase();
+  if (/\.(mp4|m4v)$/.test(n)) return 'video/mp4';
+  if (/\.webm$/.test(n)) return 'video/webm';
+  if (/\.mov$/.test(n)) return 'video/quicktime';
+  if (/\.png$/.test(n)) return 'image/png';
+  if (/\.jpe?g$/.test(n)) return 'image/jpeg';
+  if (/\.webp$/.test(n)) return 'image/webp';
+  if (/\.gif$/.test(n)) return 'image/gif';
+  return '';
+}
+function uploadBlobToServer(id, file, kind) {
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', '/api/blob/' + encodeURIComponent(id));
+    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name || ''));
+    xhr.setRequestHeader('X-File-Mime', encodeURIComponent(file.type || extMimeFromName(file.name)));
+    xhr.setRequestHeader('X-File-Kind', encodeURIComponent(kind || ''));
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && e.total > 200 * 1024) {
+        const pct = Math.floor((e.loaded / e.total) * 100);
+        setHint('正在上传 ' + file.name + '… ' + pct + '%');
+      }
+    };
+    xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
+    xhr.onerror = () => resolve(false);
+    xhr.onabort = () => resolve(false);
+    xhr.send(file);
+  });
+}
+async function deleteServerBlob(id) {
+  if (!SYNC_MODE) return;
+  try { await fetch('/api/blob/' + encodeURIComponent(id), { method: 'DELETE' }); } catch (e) { /* ignore */ }
+}
+function syncOnlineHint() {
+  if (SYNC_MODE) setHint('已同步 · 电脑和 iPad 共用这份数据，并已自动备份');
+  else setHint('数据仅保存在本机浏览器');
+}
+function scheduleServerPush() {
+  if (!SYNC_MODE) return;
+  syncChangeSeq++;
+  syncPending = true;
+  clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(() => { pushServerState(); }, 120);
+}
+async function pushServerState() {
+  if (!SYNC_MODE) return;
+  if (syncPushing) return syncPushing;
+  const seq = syncChangeSeq;
+  syncPushing = (async () => {
+    try {
+      let j = null;
+      let mergedConflict = false;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const r = await fetch('/api/state', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ version: syncVersion, matches: matches })
+        });
+        if (r.status === 409) {
+          // 另一台设备先保存了：只把本机真正改过/删过的对局覆盖到最新远端状态上，再重试，避免把对方上传的视频冲掉
+          const remote = await r.json();
+          if (!Array.isArray(remote.matches)) throw new Error('HTTP 409');
+          mergedConflict = true;
+          const localById = new Map(matches.map((m) => [m.id, m]));
+          const merged = [];
+          const seen = new Set();
+          for (const rm of remote.matches) {
+            if (!rm || !rm.id || syncDeletedIds.has(rm.id)) continue;
+            const lm = localById.get(rm.id);
+            merged.push(lm && syncDirtyIds.has(rm.id) ? lm : rm);
+            seen.add(rm.id);
+          }
+          for (const lm of matches) {
+            if (lm && lm.id && !seen.has(lm.id) && syncDirtyIds.has(lm.id)) merged.push(lm);
+          }
+          matches = merged;
+          syncVersion = Number(remote.version) || syncVersion;
+          if (currentId && !matches.some((m) => m.id === currentId)) {
+            currentId = matches[0] ? matches[0].id : null;
+            activeMediaId = null;
+            resetViewState();
+          }
+          const cm = currentMatch();
+          if (cm && (!activeMediaId || !cm.media.some((x) => x.id === activeMediaId))) {
+            const img = cm.media.find((x) => x.kind === 'image');
+            activeMediaId = img ? img.id : (cm.media[0] ? cm.media[0].id : null);
+          }
+          continue;
+        }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        j = await r.json();
+        break;
+      }
+      if (!j) throw new Error('HTTP 409');
+      if (typeof j.version === 'number') syncVersion = j.version;
+      syncOnline = true;
+      if (syncChangeSeq === seq) {
+        syncPending = false;
+        syncDirtyIds.clear();
+        syncDeletedIds.clear();
+      } else {
+        syncPending = true;
+      }
+      if (!busy) syncOnlineHint();
+      const sb = $('#syncBtn'); if (sb) sb.classList.remove('sync-offline');
+      if (mergedConflict) applyServerState({ version: syncVersion, matches }, false);
+    } catch (e) {
+      syncPending = true; syncOnline = false;
+      setHint('同步中断：请确认电脑开着「同步版」，并与本设备在同一 Wi-Fi');
+      const sb = $('#syncBtn'); if (sb) sb.classList.add('sync-offline');
+    } finally {
+      syncPushing = null;
+      if (syncPending && syncChangeSeq !== seq) {
+        clearTimeout(syncPushTimer);
+        syncPushTimer = setTimeout(() => { pushServerState(); }, 150);
+      }
+    }
+  })();
+  return syncPushing;
+}
+function applyServerState(j, force) {
+  if (!j || !Array.isArray(j.matches)) return;
+  const ver = Number(j.version) || 0;
+  syncVersion = ver;
+  matches = j.matches.map((m) => { ensureMatchShape(m); return m; });
+  matches.sort((a, b) => b.createdAt - a.createdAt);
+  if (!matches.some((m) => m.id === currentId)) {
+    currentId = matches[0] ? matches[0].id : null;
+    activeMediaId = null;
+    resetViewState();
+  }
+  const m = currentMatch();
+  if (m && (!activeMediaId || !m.media.some((x) => x.id === activeMediaId))) {
+    const img = m.media.find((x) => x.kind === 'image');
+    activeMediaId = img ? img.id : (m.media[0] ? m.media[0].id : null);
+  }
+  loadBlobs(m).then(() => {
+    renderAll();
+    if (force && m) setTab('stage');
+    if (!$('#syncModal').hidden) renderSyncModalLive();
+  });
+}
+async function syncTick() {
+  if (!SYNC_MODE || syncBusy) return;
+  syncBusy = true;
+  try {
+    if (syncPending) await pushServerState();
+    if (!syncPending) {
+      const r = await fetch('/api/state?ts=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (typeof j.version === 'number' && (j.version !== syncVersion || !syncStateLoaded)) {
+        syncStateLoaded = true;
+        applyServerState(j);
+      }
+      syncOnline = true;
+      const sb = $('#syncBtn'); if (sb) sb.classList.remove('sync-offline');
+      if (!busy) syncOnlineHint();
+    }
+  } catch (e) {
+    syncOnline = false;
+    setHint('同步中断：请确认电脑开着「同步版」，并与本设备在同一 Wi-Fi');
+    const sb = $('#syncBtn'); if (sb) sb.classList.add('sync-offline');
+  }
+  syncBusy = false;
+  if (!$('#syncModal').hidden) renderSyncModalLive();
+}
+function startSyncPolling() {
+  clearInterval(syncPollTimer);
+  syncPollTimer = setInterval(() => { if (!document.hidden) syncTick(); }, 2000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTick(); });
+  window.addEventListener('focus', () => syncTick());
+  window.addEventListener('online', () => syncTick());
+}
+function fmtClock(ts) {
+  if (!ts) return '尚未备份';
+  try { return new Date(ts).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  catch (e) { return new Date(ts).toLocaleString(); }
+}
+let syncModalCfg = null;
+function copySyncText(txt) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).catch(() => {});
+    else alert(txt);
+  } catch (e) { alert(txt); }
+}
+function renderSyncModalLive() {
+  if (!syncModalCfg) return;
+  const urls = [...(syncModalCfg.lanUrls || [])];
+  const box = $('#syncUrls');
+  box.innerHTML = '';
+  const addRow = (label, url) => {
+    const row = document.createElement('div'); row.className = 'sync-url-row';
+    const lb = document.createElement('span'); lb.className = 'sync-url-label'; lb.textContent = label;
+    const code = document.createElement('code'); code.className = 'sync-url-code'; code.textContent = url;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sync-url-copy'; btn.textContent = '复制'; btn.addEventListener('click', () => copySyncText(url));
+    row.append(lb, code, btn); box.appendChild(row);
+  };
+  if (urls.length) urls.forEach((u) => addRow('iPad 地址', u));
+  else {
+    const d = document.createElement('div'); d.className = 'sync-url-row';
+    const lb = document.createElement('span'); lb.className = 'sync-url-label'; lb.textContent = 'iPad 地址';
+    const c = document.createElement('span'); c.className = 'sync-url-code'; c.textContent = '未检测到 Wi-Fi 局域网地址，请确认电脑已连接 Wi-Fi';
+    d.append(lb, c); box.appendChild(d);
+  }
+  if (syncModalCfg.localUrl && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') addRow('电脑地址', syncModalCfg.localUrl);
+  const qr = $('#syncQr');
+  if (qr && urls.length) {
+    if (!qr.dataset.src) { qr.dataset.src = '1'; qr.src = 'sync-qr.png?url=' + encodeURIComponent(urls[0]) + '&ts=' + Date.now(); qr.onload = () => { qr.hidden = false; }; qr.onerror = () => { qr.hidden = true; }; }
+  }
+  const info = $('#syncBackupInfo');
+  if (info) {
+    fetch('/api/backup/status?ts=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()).then((bs) => {
+      const offlineBad = !syncOnline;
+      info.className = 'sync-backup-info' + ((bs.lastError || offlineBad) ? ' warn' : '');
+      if (offlineBad) { info.textContent = '同步连接已断开：请确认电脑开着同步服务。'; return; }
+      if (bs.lastError) { info.textContent = '云备份异常：' + bs.lastError + '（备份目录：' + bs.dir + '）'; return; }
+      info.textContent = '云端备份：' + bs.dir + ' · 状态 ' + fmtClock(bs.lastBackupAt) + '（自动镜像到 OneDrive，视频随上传/删除同步）';
+    }).catch(() => { info.className = 'sync-backup-info warn'; info.textContent = '暂时读取不到云备份状态'; });
+  }
+}
+async function openSyncModal() {
+  if (!SYNC_MODE) return;
+  $('#syncModal').hidden = false;
+  document.body.classList.add('modal-open');
+  $('#syncUrls').textContent = '正在读取同步地址…';
+  try {
+    syncModalCfg = await fetch('/api/config?ts=' + Date.now(), { cache: 'no-store' }).then((r) => r.json());
+    renderSyncModalLive();
+  } catch (e) {
+    $('#syncUrls').textContent = '连接不上电脑上的同步服务';
+  }
+  $('#syncModalClose').focus();
+}
+function closeSyncModal() {
+  const modal = $('#syncModal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+  const b = $('#syncBtn'); if (b) b.focus();
+}
+
 async function loadBlobs(match) {
+  if (SYNC_MODE) {
+    for (const u of urlMap.values()) { if (String(u).startsWith('blob:')) { try { URL.revokeObjectURL(u); } catch (e) {} } }
+    urlMap.clear();
+    blobMap.clear();
+    videoEl = null;
+    duration = 0;
+    if (!match) return;
+    for (const mm of match.media) blobMap.set(mm.id, true);
+    return;
+  }
   if (!db) return; // 降级模式：素材只保存在本次会话内存里，不清空
-  for (const u of urlMap.values()) URL.revokeObjectURL(u);
+  for (const u of urlMap.values()) { if (String(u).startsWith('blob:')) { try { URL.revokeObjectURL(u); } catch (e) {} } }
   urlMap.clear();
   blobMap.clear();
   videoEl = null;
@@ -996,6 +1327,11 @@ function getUrl(id) {
   if (urlMap.has(id)) return urlMap.get(id);
   const blob = blobMap.get(id);
   if (!blob) return null;
+  if (blob === true) {
+    const u = '/api/blob/' + encodeURIComponent(id);
+    urlMap.set(id, u);
+    return u;
+  }
   const u = URL.createObjectURL(blob);
   urlMap.set(id, u);
   return u;
@@ -2151,7 +2487,7 @@ async function newMatch() {
   currentId = rec.id;
   activeMediaId = null;
   resetViewState();
-  if (db) { try { await dbPut('matches', rec); } catch (e) { console.error(e); } } else writeLocal();
+  await saveMatch(rec);
   await loadBlobs(rec);
   renderAll();
   const name = prompt('给这局起个名字', rec.title);
@@ -2179,13 +2515,23 @@ async function deleteMatch() {
   if (!m) return;
   if (!confirm('删除「' + m.title + '」及它的全部素材和批注？')) return;
   for (const mm of m.media) {
-    if (db) { try { await dbDel('blobs', mm.id); } catch (e) { /* ignore */ } }
+    if (SYNC_MODE) { await deleteServerBlob(mm.id); }
+    else if (db) { try { await dbDel('blobs', mm.id); } catch (e) { /* ignore */ } }
     blobMap.delete(mm.id);
-    if (urlMap.has(mm.id)) { URL.revokeObjectURL(urlMap.get(mm.id)); urlMap.delete(mm.id); }
+    if (urlMap.has(mm.id)) {
+      const u = urlMap.get(mm.id);
+      if (String(u).startsWith('blob:')) { try { URL.revokeObjectURL(u); } catch (e) {} }
+      urlMap.delete(mm.id);
+    }
   }
-  if (db) { try { await dbDel('matches', m.id); } catch (e) { /* ignore */ } }
+  if (!SYNC_MODE && db) { try { await dbDel('matches', m.id); } catch (e) { /* ignore */ } }
   matches = matches.filter((x) => x.id !== m.id);
-  if (!db) writeLocal();
+  if (SYNC_MODE) {
+    syncDirtyIds.delete(m.id);
+    syncDeletedIds.add(m.id);
+    await pushServerState();
+  }
+  else if (!db) writeLocal();
   currentId = matches[0] ? matches[0].id : null;
   activeMediaId = null;
   resetViewState();
@@ -2248,9 +2594,14 @@ async function removeMedia(id) {
     activeClipId = null;
     clipSel = { sourceId: restVids[0] || null, start: null, end: null };
   }
-  if (db) { try { await dbDel('blobs', id); } catch (e) { /* ignore */ } }
+  if (SYNC_MODE) { await deleteServerBlob(id); }
+  else if (db) { try { await dbDel('blobs', id); } catch (e) { /* ignore */ } }
   blobMap.delete(id);
-  if (urlMap.has(id)) { URL.revokeObjectURL(urlMap.get(id)); urlMap.delete(id); }
+  if (urlMap.has(id)) {
+    const u = urlMap.get(id);
+    if (String(u).startsWith('blob:')) { try { URL.revokeObjectURL(u); } catch (e) {} }
+    urlMap.delete(id);
+  }
   if (activeMediaId === id) {
     const img = m.media.find((x) => x.kind === 'image');
     activeMediaId = img ? img.id : null;
@@ -2369,15 +2720,28 @@ async function importFiles(fileList) {
     if (existing) {
       // 同名同大小素材视为“重新导入”，复用素材 id，原有批注仍挂在上面
       id = existing.id;
-      try { if (db) await dbPut('blobs', { id: id, blob: file }); } catch (e) { failed++; continue; }
-      blobMap.set(id, file);
-      if (urlMap.has(id)) { URL.revokeObjectURL(urlMap.get(id)); urlMap.delete(id); }
     } else {
       id = uid();
-      try { if (db) await dbPut('blobs', { id: id, blob: file }); } catch (e) { failed++; continue; }
-      m.media.push({ id: id, name: file.name, kind: kind, mime: file.type || '', size: file.size || 0 });
-      blobMap.set(id, file);
     }
+    if (SYNC_MODE) {
+      const ok = await uploadBlobToServer(id, file, kind);
+      if (!ok) { failed++; continue; }
+      blobMap.set(id, true);
+      if (urlMap.has(id)) {
+        const u = urlMap.get(id);
+        if (String(u).startsWith('blob:')) { try { URL.revokeObjectURL(u); } catch (e) {} }
+        urlMap.delete(id);
+      }
+    } else {
+      try { if (db) await dbPut('blobs', { id: id, blob: file }); } catch (e) { failed++; continue; }
+      blobMap.set(id, file);
+      if (urlMap.has(id)) {
+        const u = urlMap.get(id);
+        if (String(u).startsWith('blob:')) { try { URL.revokeObjectURL(u); } catch (e) {} }
+        urlMap.delete(id);
+      }
+    }
+    if (!existing) m.media.push({ id: id, name: file.name, kind: kind, mime: file.type || '', size: file.size || 0 });
     if (kind === 'video') importedVideoIds.push(id);
     if (kind === 'image' && !firstImageId) firstImageId = id;
     if (!firstNewId) firstNewId = id;
@@ -2408,9 +2772,10 @@ async function importFiles(fileList) {
   busy = false;
   renderAll();
   setTab('stage');
-  setHint(failed ? ('导入失败 ' + failed + ' 个（可能文件过大超出浏览器存储）')
-    : db ? '数据仅保存在本机浏览器' : '素材仅本次会话有效：刷新后重新导入同名文件即可接回批注');
-  if (failed) alert('有 ' + failed + ' 个文件没有导入（格式不支持或文件太大超出浏览器本地存储上限）。');
+  if (failed) setHint(SYNC_MODE ? ('上传失败 ' + failed + ' 个：请确认电脑上的同步服务正在运行') : ('导入失败 ' + failed + ' 个（可能文件过大超出浏览器存储）'));
+  else if (SYNC_MODE) syncOnlineHint();
+  else setHint(db ? '数据仅保存在本机浏览器' : '素材仅本次会话有效：刷新后重新导入同名文件即可接回批注');
+  if (failed) alert('有 ' + failed + ' 个文件没有导入（' + (SYNC_MODE ? '请确认电脑同步服务运行中、同一 Wi-Fi，且格式受支持' : '格式不支持或文件太大超出浏览器本地存储上限') + '）。');
 }
 
 async function addAnnotation() {
@@ -2812,11 +3177,47 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* ---------- init ---------- */
+async function initSyncMode() {
+  document.body.classList.add('sync-mode');
+  const sb = $('#syncBtn'); if (sb) sb.hidden = false;
+  setHint('正在连接同步服务…');
+  try {
+    const r = await fetch('/api/state?ts=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    syncVersion = Number(j.version) || 0;
+    matches = (Array.isArray(j.matches) ? j.matches : []).map((m) => { ensureMatchShape(m); return m; });
+    syncStateLoaded = true;
+  } catch (e) { matches = []; syncStateLoaded = false; }
+  matches.sort((a, b) => b.createdAt - a.createdAt);
+  if (syncStateLoaded && !matches.length) {
+    const rec = { id: uid(), title: '对局 1', createdAt: Date.now(), annotations: [], media: [], clips: [], dual: { firstId: null, globalId: null, offset: 0 } };
+    ensureMatchShape(rec);
+    matches = [rec];
+    await pushServerState();
+  }
+  currentId = matches[0] ? matches[0].id : null;
+  const m = currentMatch();
+  const img = m && m.media.find((x) => x.kind === 'image');
+  activeMediaId = img ? img.id : (m && m.media[0] ? m.media[0].id : null);
+  resetViewState();
+  await loadBlobs(m);
+  renderAll();
+  if (syncStateLoaded) { syncOnline = true; syncOnlineHint(); }
+  else {
+    setHint('连不上电脑同步服务：请用电脑「同步版」启动，并保证在同一 Wi-Fi');
+    if (sb) sb.classList.add('sync-offline');
+  }
+  startSyncPolling();
+}
+
 async function init() {
   // 先立即渲染，避免数据库未就绪时界面空白
   document.body.classList.add('mode-single');
   renderAll();
   setHint('正在检查本地存储…');
+  SYNC_MODE = await detectSyncServer();
+  if (SYNC_MODE) { await initSyncMode(); return; }
   try { db = await openDB(); } catch (e) { db = null; }
   if (db) {
     try { matches = await dbGetAll('matches'); } catch (e) { matches = []; }
@@ -2866,6 +3267,13 @@ setInterval(() => {
   }
 }, 800);
 
+$('#syncBtn')?.addEventListener('click', openSyncModal);
+$('#syncModalClose')?.addEventListener('click', closeSyncModal);
+$('#syncModal')?.addEventListener('click', (e) => { if (e.target && e.target.id === 'syncModal') closeSyncModal(); });
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#syncModal').hidden) closeSyncModal();
+});
+
 const dualPureViewEl = $('#viewDual');
 if (dualPureViewEl) dualPureViewEl.addEventListener('pointerdown', showDualPureExit, { capture: true, passive: true });
 const dualPureExitEl = $('#dualPureExit');
@@ -2897,7 +3305,8 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && (location.port === '' || location.port === '80' || location.port === '443')) {
+  // 同步版通过电脑本地端口访问，不注册离线 SW（避免拦截 /api）
   // 有旧版控制器被新版替换时自动刷新一次，让更新立刻生效
   let hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
