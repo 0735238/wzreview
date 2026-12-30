@@ -271,19 +271,6 @@ body.mode-single .cover-viewer{
 .cover-empty .big{font-size:19px;font-weight:800;color:#f2f5fb;letter-spacing:.02em}
 .cover-empty .sub{font-size:12.5px;color:#9aa5b9;line-height:1.75;max-width:340px}
 .cover-empty .btn{margin-top:6px;border-radius:10px;padding:9px 18px;box-shadow:0 8px 22px rgba(232,180,74,.25)}
-.cover-shelf{flex:none;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.06)}
-.cover-shelf[hidden]{display:none}
-.cover-shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11.5px;color:#98a3b8}
-.cover-shelf-head b{font-size:12px;color:#cbd4e4;font-weight:700;letter-spacing:.08em}
-.cover-shelf-head em{font-style:normal;font-size:11px;color:#7e899e}
-.cover-media{gap:8px;padding-bottom:1px}
-.cover-media .media-chip{background:rgba(16,22,33,.85);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:6px 9px;gap:8px;transition:border-color .18s ease,background .18s ease}
-.cover-media .media-chip:hover{border-color:rgba(232,180,74,.35);background:rgba(24,32,47,.95)}
-.cover-media .media-chip.active{border-color:rgba(232,180,74,.75);background:linear-gradient(180deg,rgba(232,180,74,.16),rgba(232,180,74,.05));box-shadow:inset 0 0 0 1px rgba(232,180,74,.18)}
-.cover-media .media-chip img{width:38px;height:38px;border-radius:8px;object-fit:cover}
-.cover-media .media-chip .nm{max-width:160px;font-size:12px;color:#dbe2ee}
-.cover-media .media-chip .ic{font-size:16px;line-height:1}
-
 body.mode-single .notes-pane{width:372px;padding:18px 16px;gap:12px;background:linear-gradient(180deg,#161b27 0%,#11151e 100%);border-left:1px solid rgba(232,180,74,.14)}
 body.mode-single .cover-notes-intro{display:flex;flex-direction:column;gap:5px;flex:none;padding:2px 2px 0}
 .cover-notes-intro .cni-kicker{font-size:10.5px;letter-spacing:.2em;color:var(--accent);font-weight:800;display:flex;align-items:center;gap:7px}
@@ -320,8 +307,6 @@ body.mode-single .empty-tip{font-size:12.5px;line-height:1.8;padding:10px 2px;co
   .cover-actions{width:100%}
   .cover-actions .cover-action-btn{flex:1;justify-content:center;padding:9px 8px;font-size:12.5px}
   body.mode-single .cover-viewer{flex:0 0 auto;height:clamp(210px,46vh,380px);min-height:0;border-radius:14px;padding:10px}
-  .cover-media .media-chip img{width:34px;height:34px}
-  .cover-media .media-chip .nm{max-width:130px}
   body.mode-single .note-form{padding:11px;gap:9px}
   body.mode-single .note-form textarea{min-height:88px}
   .cover-notes-intro .cni-title{font-size:16px}
@@ -381,10 +366,6 @@ body.mode-single .empty-tip{font-size:12.5px;line-height:1.8;padding:10px 2px;co
             <div id="markers"></div>
           </div>
           <div id="timeLabel" class="time-label">00:00 / 00:00</div>
-        </div>
-        <div id="coverShelf" class="cover-shelf" hidden>
-          <div class="cover-shelf-head"><b>本局素材</b><em>点视频去「双视角」查看 · 点 ✕ 可移除</em></div>
-          <div id="mediaStrip" class="media-strip cover-media"></div>
         </div>
       </section>
       <aside id="notesPane" class="notes-pane">
@@ -785,16 +766,11 @@ function renderStage() {
   viewer.innerHTML = '';
   viewer.style.removeProperty('--cover-bg');
   renderCoverMeta(m);
-  const shelf = $('#coverShelf');
-  if (shelf) shelf.hidden = !(m && m.media.length);
   videoEl = null;
   duration = 0;
   $('#markers').innerHTML = '';
   $('#progress').style.width = '0%';
   $('#timeLabel').textContent = '00:00 / 00:00';
-
-  const strip = $('#mediaStrip');
-  strip.innerHTML = '';
 
   if (!m) {
     viewer.appendChild(emptyState('还没有对局', '点左侧「＋ 新对局」，再导入录屏或照片'));
@@ -806,43 +782,6 @@ function renderStage() {
   if (!images.some((x) => x.id === activeMediaId)) {
     activeMediaId = images.length ? images[0].id : null;
   }
-
-  let imgNo = 0, vidNo = 0;
-  m.media.forEach((mm) => {
-    const chip = document.createElement('div');
-    chip.className = 'media-chip' + (mm.id === activeMediaId ? ' active' : '');
-    const url = getUrl(mm.id);
-    if (mm.kind === 'image' && url) {
-      const img = document.createElement('img');
-      img.src = url; img.alt = '';
-      chip.appendChild(img);
-    } else {
-      const ic = document.createElement('span');
-      ic.className = 'ic';
-      ic.textContent = mm.kind === 'video' ? '🎬' : '🖼';
-      chip.appendChild(ic);
-    }
-    const nm = document.createElement('span');
-    nm.className = 'nm';
-    if (mm.kind === 'image') {
-      imgNo++;
-      nm.textContent = mm.id === activeMediaId ? '封面 · 截图' : ('截图 ' + imgNo);
-    } else if (mm.kind === 'video') {
-      vidNo++;
-      nm.textContent = '录屏 ' + vidNo;
-    } else {
-      nm.textContent = mm.name;
-    }
-    nm.title = mm.name;
-    chip.appendChild(nm);
-    chip.title = mm.kind === 'video' ? '视频：点击去「双视角」查看' : '封面图片';
-    const x = document.createElement('button');
-    x.className = 'x'; x.textContent = '✕'; x.title = '移除素材';
-    x.onclick = (e) => { e.stopPropagation(); removeMedia(mm.id); };
-    chip.appendChild(x);
-    chip.onclick = () => selectMedia(mm.id);
-    strip.appendChild(chip);
-  });
 
   const cover = images.find((x) => x.id === activeMediaId) || null;
   if (!cover) {
