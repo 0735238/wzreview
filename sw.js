@@ -1,5 +1,5 @@
 // 王者复盘 Service Worker：缓存应用壳，离线也能打开
-const CACHE = 'wz-review-v1';
+const CACHE = 'wz-review-v2';
 const ASSETS = [
   './',
   './index.html',
