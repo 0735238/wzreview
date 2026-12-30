@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>王者复盘 · 对局批注工具</title>
+<meta name="theme-color" content="#0f1218">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="王者复盘">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<style>
+:root{
+  --bg:#0f1218; --panel:#161a22; --line:#283042; --text:#e8ecf3; --muted:#8a93a6;
+  --accent:#e8b44a; --accent2:#f2c86b; --danger:#ff6b6b;
+}
+*{box-sizing:border-box}
+html,body{height:100%;height:100dvh;margin:0}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;overflow:hidden}
+button{font:inherit;cursor:pointer}
+#app{display:flex;height:100%;height:100dvh}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+.mobile-nav{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#232b3b;border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;font-size:13px;white-space:nowrap;user-select:none}
+.btn:hover{background:#2c3648}
+.btn.primary{background:var(--accent);color:#1a1408;border-color:transparent;font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+.btn.small{padding:5px 10px;font-size:12px}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.menu-btn{display:none;font-size:16px;padding:6px 10px}
+.export-mobile{display:none}
+
+.sidebar{width:240px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;gap:12px;min-height:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.brand h1{font-size:17px;margin:0;letter-spacing:1px;white-space:nowrap}
+.brand h1 span{color:var(--accent)}
+.sidebar-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.match-item{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.match-item:hover{background:#1e2431}
+.match-item.active{background:#232b3c;border-color:#3a4560}
+.match-item .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-item .s{font-size:11px;color:var(--muted)}
+.sidebar-foot{font-size:11px;color:var(--muted);padding:0 2px;line-height:1.5}
+
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);gap:12px}
+.title-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.match-title{font-size:16px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:8px;flex:none;align-items:center}
+.workspace{flex:1;display:flex;min-height:0}
+.stage{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:14px 16px;min-height:0}
+.viewer{flex:1;min-height:0;background:#05070b;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.viewer video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000;outline:none}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.viewer.dragover{outline:2px dashed var(--accent);outline-offset:-6px}
+.dropzone{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);text-align:center;padding:20px;font-size:13px;line-height:1.6}
+.dropzone .big{font-size:15px;color:var(--text);font-weight:700}
+.timeline-wrap{flex:none;display:flex;align-items:center;gap:10px}
+.timeline-wrap.hidden{display:none}
+.track{flex:1;height:26px;background:#1c2230;border-radius:7px;position:relative;cursor:pointer;overflow:hidden}
+.progress{position:absolute;left:0;top:0;bottom:0;background:rgba(232,180,74,.16);pointer-events:none;width:0}
+.marker{position:absolute;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #0f1218;padding:0;cursor:pointer;z-index:2}
+.marker:hover{transform:translate(-50%,-50%) scale(1.5)}
+.time-label{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:110px;text-align:right}
+.media-strip{flex:none;display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.media-strip:empty{display:none}
+.media-chip{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#1c2230;border:1px solid var(--line);border-radius:8px;font-size:12px;cursor:pointer;flex:none;max-width:230px}
+.media-chip.active{border-color:var(--accent);background:#242836}
+.media-chip .nm{max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media-chip .x{background:none;border:none;color:var(--muted);padding:0 2px;font-size:12px;cursor:pointer}
+.media-chip .x:hover{color:var(--danger)}
+.media-chip img{width:26px;height:26px;object-fit:cover;border-radius:4px;display:block}
+
+.notes-pane{width:340px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;padding:14px;gap:10px;min-height:0}
+.note-form{display:flex;flex-direction:column;gap:8px;flex:none}
+.note-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#noteTarget{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.notes-pane input,.notes-pane textarea{width:100%;background:#0f131c;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;font-size:13px;outline:none}
+.notes-pane input:focus,.notes-pane textarea:focus{border-color:#4a5c86}
+.notes-pane textarea{resize:vertical;min-height:64px;max-height:160px}
+.note-list-head{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+.note-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.note-item{background:#1b2230;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.note-item.flash{animation:flash .8s}
+@keyframes flash{0%{background:#3a3418}100%{background:#1b2230}}
+.note-top{display:flex;align-items:center;gap:6px;font-size:12px}
+.tag{background:#2b3348;color:#cfd8ea;border-radius:4px;padding:1px 6px;font-size:11px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-jump{background:none;border:none;color:var(--accent);padding:0;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
+.note-jump:hover{text-decoration:underline}
+.note-spacer{flex:1}
+.note-src{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.note-del{background:none;border:none;color:var(--muted);padding:0 2px;cursor:pointer;font-size:12px}
+.note-del:hover{color:var(--danger)}
+.note-edit{background:none;border:none;color:var(--muted);padding:0 2px;cursor:pointer;font-size:12px}
+.note-edit:hover{color:var(--accent)}
+.note-text{font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;cursor:text}
+.empty-tip{color:var(--muted);font-size:12px;line-height:1.7;padding:6px 2px;white-space:pre-line}
+@media (max-width:1179px){
+  .menu-btn{display:inline-flex}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;width:280px;max-width:82vw;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 30px rgba(0,0,0,.5);padding-top:max(16px,env(safe-area-inset-top))}
+  body.sidebar-open .sidebar{transform:none}
+  body.sidebar-open .backdrop{display:block}
+  .notes-pane{width:300px}
+  .stage{padding:10px 12px}
+  .topbar{padding:0 10px}
+}
+@media (max-width:859px){
+  main{height:100%;height:100dvh}
+  .topbar{height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0}
+  .topbar .btn{padding:8px 10px}
+  .title-wrap{gap:6px}
+  .match-title{font-size:15px}
+  .actions{gap:6px}
+  .export-top{display:none}
+  .export-mobile{display:inline-flex;padding:3px 8px;font-size:11px;margin-left:4px;vertical-align:middle}
+  .stage{padding:8px;gap:8px}
+  .viewer{border-radius:10px;min-height:140px}
+  .notes-pane{width:100%;border-left:none;border-top:none;padding:10px;gap:8px}
+  .notes-pane input,.notes-pane textarea{font-size:16px}
+  .notes-pane textarea{min-height:60px}
+  .note-list-head{align-items:center}
+  .note-text{font-size:14px}
+  .note-del,.note-edit{font-size:15px;padding:2px 6px}
+  .note-jump{font-size:13px;padding:2px 4px}
+  .mobile-nav{display:flex;flex:none;height:calc(54px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--panel);border-top:1px solid var(--line)}
+  .mobile-nav button{flex:1;background:none;border:none;color:var(--muted);font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+  .mobile-nav button.active{color:var(--accent);font-weight:700}
+  body.tab-notes .stage{display:none}
+  body:not(.tab-notes) .notes-pane{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>王者<span>复盘</span></h1>
+      <button id="newMatchBtn" class="btn primary small" title="新建一局">＋ 新对局</button>
+    </div>
+    <div id="matchList" class="sidebar-list"></div>
+    <div id="storageHint" class="sidebar-foot">数据仅保存在本机浏览器</div>
+  </aside>
+  <div id="backdrop" class="backdrop"></div>
+  <main>
+    <div class="topbar">
+      <div class="title-wrap">
+        <button id="menuBtn" class="btn small menu-btn" title="对局列表">☰</button>
+        <h2 id="matchTitle" class="match-title">未选择对局</h2>
+        <button id="renameBtn" class="btn small" title="重命名对局">✎</button>
+        <button id="deleteMatchBtn" class="btn small danger" title="删除对局">删除</button>
+      </div>
+      <div class="actions">
+        <label class="btn primary">＋ 导入录屏/照片<input id="fileInput" type="file" accept="video/*,image/*" multiple hidden></label>
+        <button id="exportBtn" class="btn export-btn export-top" title="把本局批注导出为文本">导出批注</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <section class="stage">
+        <div id="viewer" class="viewer"></div>
+        <div id="timelineWrap" class="timeline-wrap hidden">
+          <div id="track" class="track">
+            <div id="progress" class="progress"></div>
+            <div id="markers"></div>
+          </div>
+          <div id="timeLabel" class="time-label">00:00 / 00:00</div>
+        </div>
+        <div id="mediaStrip" class="media-strip"></div>
+      </section>
+      <aside class="notes-pane">
+        <div class="note-form">
+          <div class="note-head">
+            <span id="noteTarget">先导入素材</span>
+            <button id="addNoteBtn" class="btn primary small">＋ 添加批注</button>
+          </div>
+          <input id="tagInput" list="tagOptions" placeholder="类型（可自定义）：失误 / 亮点 / 丢龙 / 空转…" autocomplete="off">
+          <datalist id="tagOptions">
+            <option value="失误"></option>
+            <option value="亮点"></option>
+            <option value="阵亡"></option>
+            <option value="丢龙"></option>
+            <option value="空转"></option>
+            <option value="团战"></option>
+            <option value="节奏"></option>
+            <option value="待定"></option>
+          </datalist>
+          <textarea id="noteText" placeholder="写一句：当时看到什么？当时怎么想？更好选择是什么？（Ctrl+Enter 添加）"></textarea>
+        </div>
+        <div class="note-list-head"><span>批注<button id="exportBtn2" class="btn small export-btn export-mobile" title="把本局批注导出为文本">导出</button></span><span id="noteCount"></span></div>
+        <div id="noteList" class="note-list"></div>
+      </aside>
+    </div>
+    <nav id="mobileNav" class="mobile-nav">
+      <button type="button" data-tab="stage" class="active">画面</button>
+      <button type="button" data-tab="notes">批注</button>
+    </nav>
+  </main>
+</div>
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad2 = (n) => String(n).padStart(2, '0');
+
+function fmt(t) {
+  t = Math.max(0, Number(t) || 0);
+  const s = Math.floor(t % 60);
+  const m = Math.floor(t / 60) % 60;
+  const h = Math.floor(t / 3600);
+  return h > 0 ? h + ':' + pad2(m) + ':' + pad2(s) : pad2(m) + ':' + pad2(s);
+}
+
+const DB_NAME = 'wz-review', DB_VER = 1;
+const LS_KEY = 'wz-review-matches-v1';
+let db = null;
+let lsOk = false;
+let matches = [];
+let currentId = null;
+let activeMediaId = null;
+const blobMap = new Map();   // mediaId -> Blob
+const urlMap = new Map();    // mediaId -> objectURL
+let videoEl = null;
+let duration = 0;
+let busy = false;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('no indexedDB'));
+    let settled = false;
+    const fail = (err) => { if (settled) return; settled = true; reject(err || new Error('idb unavailable')); };
+    let rq;
+    try { rq = indexedDB.open(DB_NAME, DB_VER); } catch (e) { return fail(e); }
+    const timer = setTimeout(() => fail(new Error('idb timeout')), 2500);
+    rq.onupgradeneeded = () => {
+      const d = rq.result;
+      if (!d.objectStoreNames.contains('matches')) d.createObjectStore('matches', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs', { keyPath: 'id' });
+    };
+    rq.onsuccess = () => {
+      if (settled) { try { rq.result.close(); } catch (e) {} return; }
+      settled = true;
+      clearTimeout(timer);
+      resolve(rq.result);
+    };
+    rq.onerror = () => { clearTimeout(timer); fail(rq.error || new Error('idb error')); };
+    rq.onblocked = () => { clearTimeout(timer); fail(new Error('idb blocked')); };
+  });
+}
+function idbOp(store, mode, makeReq) {
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(store, mode);
+      const rq = makeReq(tx.objectStore(store));
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    } catch (e) { reject(e); }
+  });
+}
+const dbGet = (store, key) => idbOp(store, 'readonly', (s) => s.get(key));
+const dbGetAll = (store) => idbOp(store, 'readonly', (s) => s.getAll());
+const dbPut = (store, val) => idbOp(store, 'readwrite', (s) => s.put(val));
+const dbDel = (store, key) => idbOp(store, 'readwrite', (s) => s.delete(key));
+
+function currentMatch() { return matches.find((m) => m.id === currentId) || null; }
+function currentMedia() {
+  const m = currentMatch();
+  if (!m) return null;
+  return m.media.find((x) => x.id === activeMediaId) || null;
+}
+function hasStore() { return !!(db || lsOk); }
+function readLocal() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return 'ERR'; }
+}
+function writeLocal() {
+  if (!lsOk) return;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(matches)); }
+  catch (e) { lsOk = false; setHint('浏览器本地存储写入失败：数据在刷新后会丢'); }
+}
+async function saveMatch(m) {
+  if (!m) return;
+  if (db) { try { await dbPut('matches', m); } catch (e) { console.error(e); } }
+  else writeLocal();
+}
+function setHint(t) { $('#storageHint').textContent = t; }
+
+async function loadBlobs(match) {
+  if (!db) return; // 降级模式：素材只保存在本次会话内存里，不清空
+  for (const u of urlMap.values()) URL.revokeObjectURL(u);
+  urlMap.clear();
+  blobMap.clear();
+  videoEl = null;
+  duration = 0;
+  if (!match) return;
+  for (const m of match.media) {
+    try {
+      const rec = await dbGet('blobs', m.id);
+      if (rec && rec.blob) blobMap.set(m.id, rec.blob);
+    } catch (e) { /* ignore */ }
+  }
+}
+function getUrl(id) {
+  if (urlMap.has(id)) return urlMap.get(id);
+  const blob = blobMap.get(id);
+  if (!blob) return null;
+  const u = URL.createObjectURL(blob);
+  urlMap.set(id, u);
+  return u;
+}
+
+function guessKind(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const v = ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi', 'flv', 'wmv', 'mpg', 'mpeg', '3gp'];
+  return v.includes(ext) ? 'video' : 'image';
+}
+function emptyState(title, sub) {
+  const d = document.createElement('div');
+  d.className = 'dropzone';
+  const a = document.createElement('div'); a.className = 'big'; a.textContent = title;
+  const b = document.createElement('div'); b.textContent = sub;
+  d.append(a, b);
+  return d;
+}
+
+/* ---------- rendering ---------- */
+function renderSidebar() {
+  const list = $('#matchList');
+  list.innerHTML = '';
+  if (!matches.length) {
+    const div = document.createElement('div');
+    div.className = 'empty-tip';
+    div.textContent = '还没有对局，点右上「＋ 新对局」。';
+    list.appendChild(div);
+    return;
+  }
+  matches.forEach((m) => {
+    const item = document.createElement('div');
+    item.className = 'match-item' + (m.id === currentId ? ' active' : '');
+    const t = document.createElement('div'); t.className = 't'; t.textContent = m.title;
+    const s = document.createElement('div'); s.className = 's';
+    s.textContent = '批注 ' + m.annotations.length + ' · 素材 ' + m.media.length;
+    item.append(t, s);
+    item.onclick = () => selectMatch(m.id);
+    list.appendChild(item);
+  });
+}
+
+function renderHeader() {
+  const m = currentMatch();
+  $('#matchTitle').textContent = m ? m.title : '未选择对局';
+  $('#renameBtn').disabled = !m;
+  $('#deleteMatchBtn').disabled = !m;
+  $('#exportBtn').disabled = !m;
+  $('#exportBtn2').disabled = !m;
+  $('#addNoteBtn').disabled = !m || !m.media.length || !blobMap.has(activeMediaId);
+}
+
+function updateTimeUI() {
+  if (!videoEl) return;
+  const cur = videoEl.currentTime || 0;
+  const d = duration || 0;
+  $('#timeLabel').textContent = fmt(cur) + ' / ' + fmt(d);
+  $('#progress').style.width = (d > 0 ? Math.min(100, (cur / d) * 100) : 0) + '%';
+  const media = currentMedia();
+  if (media && media.kind === 'video') $('#noteTarget').textContent = '当前 ' + fmt(cur);
+}
+
+function renderMarkers() {
+  const box = $('#markers');
+  box.innerHTML = '';
+  const m = currentMatch();
+  if (!m || !videoEl || !(duration > 0)) return;
+  m.annotations.forEach((a) => {
+    if (a.mediaId !== activeMediaId || a.time == null) return;
+    const b = document.createElement('button');
+    b.className = 'marker';
+    b.style.left = Math.min(100, Math.max(0, (a.time / duration) * 100)) + '%';
+    b.title = fmt(a.time) + ' ' + a.tag + (a.text ? '：' + a.text : '');
+    b.onclick = (e) => { e.stopPropagation(); if (videoEl) videoEl.currentTime = a.time; };
+    box.appendChild(b);
+  });
+}
+
+function renderStage() {
+  const m = currentMatch();
+  const viewer = $('#viewer');
+  viewer.innerHTML = '';
+  videoEl = null;
+  duration = 0;
+  $('#markers').innerHTML = '';
+  $('#progress').style.width = '0%';
+  $('#timeLabel').textContent = '00:00 / 00:00';
+
+  const strip = $('#mediaStrip');
+  strip.innerHTML = '';
+
+  if (!m) {
+    viewer.appendChild(emptyState('还没有对局', '点左侧「＋ 新对局」，再导入录屏或照片'));
+    $('#timelineWrap').classList.add('hidden');
+    $('#noteTarget').textContent = '先新建对局';
+    return;
+  }
+  if (m.media.length && !m.media.some((x) => x.id === activeMediaId)) {
+    activeMediaId = m.media[0].id;
+  }
+
+  m.media.forEach((mm) => {
+    const chip = document.createElement('div');
+    chip.className = 'media-chip' + (mm.id === activeMediaId ? ' active' : '');
+    const url = getUrl(mm.id);
+    if (mm.kind === 'image' && url) {
+      const img = document.createElement('img');
+      img.src = url; img.alt = '';
+      chip.appendChild(img);
+    } else {
+      const ic = document.createElement('span');
+      ic.textContent = mm.kind === 'video' ? '🎬' : '🖼';
+      chip.appendChild(ic);
+    }
+    const nm = document.createElement('span');
+    nm.className = 'nm'; nm.textContent = mm.name; nm.title = mm.name;
+    chip.appendChild(nm);
+    const x = document.createElement('button');
+    x.className = 'x'; x.textContent = '✕'; x.title = '移除素材';
+    x.onclick = (e) => { e.stopPropagation(); removeMedia(mm.id); };
+    chip.appendChild(x);
+    chip.onclick = () => selectMedia(mm.id);
+    strip.appendChild(chip);
+  });
+
+  if (!m.media.length) {
+    viewer.appendChild(emptyState('导入录屏或照片开始复盘', '点右上「导入录屏/照片」，或把文件拖到这里'));
+    $('#timelineWrap').classList.add('hidden');
+    $('#noteTarget').textContent = '先导入素材';
+    return;
+  }
+
+  const media = m.media.find((x) => x.id === activeMediaId);
+  if (!media) {
+    viewer.appendChild(emptyState('素材无效', '请重新导入素材'));
+    $('#timelineWrap').classList.add('hidden');
+    return;
+  }
+  const url = getUrl(media.id);
+  if (!url) {
+    viewer.appendChild(emptyState('素材文件丢失', '请重新导入：' + media.name));
+    $('#timelineWrap').classList.add('hidden');
+    $('#noteTarget').textContent = '素材丢失';
+    return;
+  }
+
+  if (media.kind === 'video') {
+    $('#timelineWrap').classList.remove('hidden');
+    const v = document.createElement('video');
+    v.controls = true;
+    v.preload = 'metadata';
+    v.src = url;
+    v.playsInline = true;
+    v.addEventListener('loadedmetadata', () => {
+      duration = Number.isFinite(v.duration) ? v.duration : 0;
+      updateTimeUI();
+      renderMarkers();
+    });
+    v.addEventListener('timeupdate', updateTimeUI);
+    v.addEventListener('error', () => {
+      if (videoEl !== v) return;
+      videoEl = null;
+      duration = 0;
+      $('#timelineWrap').classList.add('hidden');
+      viewer.innerHTML = '';
+      viewer.appendChild(emptyState('这个视频格式浏览器放不了', '建议转成 MP4 / WebM 后重新导入：' + media.name));
+    });
+    viewer.appendChild(v);
+    videoEl = v;
+    updateTimeUI();
+    $('#noteTarget').textContent = '当前 00:00';
+  } else {
+    $('#timelineWrap').classList.add('hidden');
+    const img = document.createElement('img');
+    img.src = url; img.alt = media.name;
+    viewer.appendChild(img);
+    $('#noteTarget').textContent = '照片批注';
+  }
+}
+
+function renderNotes() {
+  const m = currentMatch();
+  const list = $('#noteList');
+  list.innerHTML = '';
+  $('#noteCount').textContent = m ? m.annotations.length + ' 条' : '';
+
+  if (!m || !m.annotations.length) {
+    const p = document.createElement('div');
+    p.className = 'empty-tip';
+    p.textContent = '还没有批注。\n在视频关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。';
+    list.appendChild(p);
+    return;
+  }
+
+  const sorted = [...m.annotations].sort((a, b) => {
+    const ta = a.time == null ? Number.MAX_SAFE_INTEGER : a.time;
+    const tb = b.time == null ? Number.MAX_SAFE_INTEGER : b.time;
+    return ta - tb;
+  });
+
+  sorted.forEach((a) => {
+    const item = document.createElement('div');
+    item.className = 'note-item';
+    item.dataset.id = a.id;
+
+    const top = document.createElement('div');
+    top.className = 'note-top';
+
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = a.tag;
+    top.appendChild(tag);
+
+    const media = m.media.find((x) => x.id === a.mediaId);
+
+    const jump = document.createElement('button');
+    jump.className = 'note-jump';
+    jump.title = '跳到这条批注';
+    if (a.time != null) {
+      jump.textContent = '▶ ' + fmt(a.time);
+    } else if (media && media.kind === 'image') {
+      jump.textContent = '🖼 查看照片';
+    } else {
+      jump.textContent = '原素材已移除';
+      jump.disabled = true;
+    }
+    jump.onclick = () => jumpToAnnotation(a);
+    top.appendChild(jump);
+
+    if (media && m.media.length > 1) {
+      const src = document.createElement('span');
+      src.className = 'note-src';
+      src.textContent = media.name;
+      src.title = media.name;
+      top.appendChild(src);
+    }
+
+    const sp = document.createElement('span');
+    sp.className = 'note-spacer';
+    top.appendChild(sp);
+
+    const edit = document.createElement('button');
+    edit.className = 'note-edit';
+    edit.textContent = '✎';
+    edit.title = '修改批注';
+    edit.onclick = () => editAnnotation(a.id);
+    top.appendChild(edit);
+
+    const del = document.createElement('button');
+    del.className = 'note-del';
+    del.textContent = '✕';
+    del.title = '删除批注';
+    del.onclick = () => deleteAnnotation(a.id);
+    top.appendChild(del);
+
+    item.appendChild(top);
+
+    const txt = document.createElement('div');
+    txt.className = 'note-text';
+    txt.textContent = a.text || '（无文字）';
+    txt.title = '双击编辑';
+    txt.ondblclick = () => editAnnotation(a.id);
+    item.appendChild(txt);
+
+    list.appendChild(item);
+  });
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeader();
+  renderStage();
+  renderNotes();
+}
+
+function flashNote(id) {
+  const el = $('#noteList').querySelector('[data-id="' + id + '"]');
+  if (!el) return;
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 900);
+}
+
+/* ---------- 移动端：侧边抽屉 + 底部标签 ---------- */
+function setTab(tab) {
+  document.body.classList.toggle('tab-notes', tab === 'notes');
+  document.querySelectorAll('#mobileNav button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+}
+function closeSidebar() { document.body.classList.remove('sidebar-open'); }
+function openSidebar() { document.body.classList.add('sidebar-open'); }
+
+/* ---------- actions ---------- */
+async function selectMatch(id) {
+  closeSidebar();
+  if (id === currentId) return;
+  const m = matches.find((x) => x.id === id);
+  if (!m) return;
+  currentId = id;
+  activeMediaId = m.media[0] ? m.media[0].id : null;
+  await loadBlobs(m);
+  renderAll();
+}
+
+async function newMatch() {
+  if (!hasStore()) { alert('本地存储不可用，无法保存对局'); return; }
+  const rec = { id: uid(), title: '对局 ' + (matches.length + 1), createdAt: Date.now(), annotations: [], media: [] };
+  matches.unshift(rec);
+  currentId = rec.id;
+  activeMediaId = null;
+  if (db) { try { await dbPut('matches', rec); } catch (e) { console.error(e); } } else writeLocal();
+  await loadBlobs(rec);
+  renderAll();
+  const name = prompt('给这局起个名字', rec.title);
+  if (name !== null && name.trim()) {
+    rec.title = name.trim();
+    await saveMatch(rec);
+    renderAll();
+  }
+}
+
+async function renameMatch() {
+  const m = currentMatch();
+  if (!m) return;
+  const name = prompt('重命名对局', m.title);
+  if (name === null) return;
+  const v = name.trim();
+  if (!v) return;
+  m.title = v;
+  await saveMatch(m);
+  renderAll();
+}
+
+async function deleteMatch() {
+  const m = currentMatch();
+  if (!m) return;
+  if (!confirm('删除「' + m.title + '」及它的全部素材和批注？')) return;
+  for (const mm of m.media) {
+    if (db) { try { await dbDel('blobs', mm.id); } catch (e) { /* ignore */ } }
+    blobMap.delete(mm.id);
+    if (urlMap.has(mm.id)) { URL.revokeObjectURL(urlMap.get(mm.id)); urlMap.delete(mm.id); }
+  }
+  if (db) { try { await dbDel('matches', m.id); } catch (e) { /* ignore */ } }
+  matches = matches.filter((x) => x.id !== m.id);
+  if (!db) writeLocal();
+  currentId = matches[0] ? matches[0].id : null;
+  activeMediaId = null;
+  const nm = currentMatch();
+  if (nm && nm.media.length) activeMediaId = nm.media[0].id;
+  await loadBlobs(nm);
+  renderAll();
+}
+
+function selectMedia(id) {
+  if (id === activeMediaId) return;
+  activeMediaId = id;
+  renderHeader();
+  renderStage();
+}
+
+async function removeMedia(id) {
+  const m = currentMatch();
+  if (!m) return;
+  const mm = m.media.find((x) => x.id === id);
+  if (!mm) return;
+  if (!confirm('移除素材「' + mm.name + '」？它上面的批注也会一起删除。')) return;
+  m.media = m.media.filter((x) => x.id !== id);
+  m.annotations = m.annotations.filter((a) => a.mediaId !== id);
+  if (db) { try { await dbDel('blobs', id); } catch (e) { /* ignore */ } }
+  blobMap.delete(id);
+  if (urlMap.has(id)) { URL.revokeObjectURL(urlMap.get(id)); urlMap.delete(id); }
+  if (activeMediaId === id) activeMediaId = m.media[0] ? m.media[0].id : null;
+  await saveMatch(m);
+  renderAll();
+}
+
+async function importFiles(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  const m = currentMatch();
+  if (!m) { alert('先点左侧「＋ 新对局」创建一个对局'); return; }
+  if (!hasStore()) { alert('本地存储不可用，无法保存素材'); return; }
+  if (busy) return;
+  busy = true;
+  setHint('正在导入素材…');
+  let firstNewId = null;
+  let failed = 0;
+  for (const file of files) {
+    const kind = file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'image' : guessKind(file.name);
+    const existing = m.media.find((x) => x.name === file.name && x.size === (file.size || 0) && x.kind === kind);
+    let id;
+    if (existing) {
+      // 同名同大小素材视为“重新导入”，复用素材 id，原有批注仍挂在上面
+      id = existing.id;
+      try { if (db) await dbPut('blobs', { id: id, blob: file }); } catch (e) { failed++; continue; }
+      blobMap.set(id, file);
+      if (urlMap.has(id)) { URL.revokeObjectURL(urlMap.get(id)); urlMap.delete(id); }
+    } else {
+      id = uid();
+      try { if (db) await dbPut('blobs', { id: id, blob: file }); } catch (e) { failed++; continue; }
+      m.media.push({ id: id, name: file.name, kind: kind, mime: file.type || '', size: file.size || 0 });
+      blobMap.set(id, file);
+    }
+    if (!firstNewId) firstNewId = id;
+  }
+  await saveMatch(m);
+  if (firstNewId) activeMediaId = firstNewId;
+  busy = false;
+  renderAll();
+  setTab('stage');
+  setHint(failed ? ('导入失败 ' + failed + ' 个（可能文件过大超出浏览器存储）')
+    : db ? '数据仅保存在本机浏览器' : '素材仅本次会话有效：刷新后重新导入同名文件即可接回批注');
+  if (failed) alert('有 ' + failed + ' 个文件保存失败，可能是文件太大超出浏览器本地存储上限。');
+}
+
+async function addAnnotation() {
+  const m = currentMatch();
+  const media = currentMedia();
+  if (!m) { alert('先新建或选择一个对局'); return; }
+  if (!media) { alert('先导入录屏或照片'); return; }
+  if (!getUrl(media.id)) { alert('素材文件已丢失，请先重新导入：' + media.name); return; }
+  const rawTag = $('#tagInput').value.trim();
+  const text = $('#noteText').value.trim();
+  if (!rawTag && !text) { $('#noteText').focus(); return; }
+  let time = null;
+  if (media.kind === 'video') time = videoEl ? Math.round((videoEl.currentTime || 0) * 10) / 10 : 0;
+  const ann = {
+    id: uid(),
+    mediaId: media.id,
+    time: time,
+    tag: rawTag || '待改进',
+    text: text,
+    createdAt: Date.now()
+  };
+  m.annotations.push(ann);
+  await saveMatch(m);
+  $('#noteText').value = '';
+  $('#tagInput').value = '';
+  renderMarkers();
+  renderNotes();
+  renderSidebar();
+}
+
+async function deleteAnnotation(id) {
+  const m = currentMatch();
+  if (!m) return;
+  if (!confirm('删除这条批注？')) return;
+  m.annotations = m.annotations.filter((a) => a.id !== id);
+  await saveMatch(m);
+  renderMarkers();
+  renderNotes();
+  renderSidebar();
+}
+
+async function editAnnotation(id) {
+  const m = currentMatch();
+  const a = m && m.annotations.find((x) => x.id === id);
+  if (!a) return;
+  const val = prompt('修改批注', a.text || '');
+  if (val === null) return;
+  a.text = val.trim();
+  await saveMatch(m);
+  renderNotes();
+}
+
+function waitForVideoReady() {
+  return new Promise((resolve) => {
+    if (!videoEl || videoEl.readyState >= 1) return resolve();
+    let done = false;
+    const finish = () => { if (done) return; done = true; resolve(); };
+    videoEl.addEventListener('loadedmetadata', finish, { once: true });
+    setTimeout(finish, 1000);
+  });
+}
+
+async function jumpToAnnotation(a) {
+  const m = currentMatch();
+  if (!m) return;
+  const media = m.media.find((x) => x.id === a.mediaId);
+  if (!media) { alert('找不到这条批注对应的素材（可能已移除）'); return; }
+  if (a.mediaId !== activeMediaId) {
+    activeMediaId = a.mediaId;
+    renderStage();
+    await waitForVideoReady();
+  }
+  if (a.time != null && videoEl) {
+    try { videoEl.currentTime = a.time; } catch (e) { /* ignore */ }
+    updateTimeUI();
+  }
+  setTab('stage');
+  flashNote(a.id);
+}
+
+function exportNotes() {
+  const m = currentMatch();
+  if (!m) return;
+  const lines = [];
+  lines.push('# ' + m.title + ' · 复盘批注');
+  lines.push('导出时间：' + new Date().toLocaleString());
+  lines.push('');
+  const sorted = [...m.annotations].sort((a, b) => (a.time == null ? 9e9 : a.time) - (b.time == null ? 9e9 : b.time));
+  if (!sorted.length) lines.push('（暂无批注）');
+  sorted.forEach((a) => {
+    const media = m.media.find((x) => x.id === a.mediaId);
+    const where = a.time != null ? fmt(a.time) : '照片';
+    lines.push('[' + where + '] [' + a.tag + ']' + (media ? ' (' + media.name + ')' : '') + ' ' + (a.text || ''));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = m.title + '-复盘批注.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- events ---------- */
+$('#newMatchBtn').addEventListener('click', newMatch);
+$('#renameBtn').addEventListener('click', renameMatch);
+$('#deleteMatchBtn').addEventListener('click', deleteMatch);
+document.querySelectorAll('.export-btn').forEach((b) => b.addEventListener('click', exportNotes));
+$('#addNoteBtn').addEventListener('click', addAnnotation);
+$('#menuBtn').addEventListener('click', () => {
+  if (document.body.classList.contains('sidebar-open')) closeSidebar(); else openSidebar();
+});
+$('#backdrop').addEventListener('click', closeSidebar);
+$('#mobileNav').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]');
+  if (b) setTab(b.dataset.tab);
+});
+
+$('#fileInput').addEventListener('change', async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  await importFiles(files);
+});
+
+const viewerEl = $('#viewer');
+viewerEl.addEventListener('dragover', (e) => { e.preventDefault(); viewerEl.classList.add('dragover'); });
+viewerEl.addEventListener('dragleave', () => viewerEl.classList.remove('dragover'));
+viewerEl.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  viewerEl.classList.remove('dragover');
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+    await importFiles([...e.dataTransfer.files]);
+  }
+});
+
+$('#noteText').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    addAnnotation();
+  }
+});
+
+$('#track').addEventListener('click', (e) => {
+  if (!videoEl || !(duration > 0)) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = (e.clientX - rect.left) / rect.width;
+  videoEl.currentTime = Math.max(0, Math.min(duration, ratio * duration));
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space') return;
+  const t = document.activeElement && document.activeElement.tagName;
+  if (t === 'INPUT' || t === 'TEXTAREA' || t === 'BUTTON' || t === 'SELECT' || t === 'VIDEO') return;
+  if (videoEl) {
+    e.preventDefault();
+    if (videoEl.paused) videoEl.play().catch(() => {}); else videoEl.pause();
+  }
+});
+
+/* ---------- init ---------- */
+async function init() {
+  // 先立即渲染，避免数据库未就绪时界面空白
+  renderAll();
+  setHint('正在检查本地存储…');
+  try { db = await openDB(); } catch (e) { db = null; }
+  if (db) {
+    try { matches = await dbGetAll('matches'); } catch (e) { matches = []; }
+  } else {
+    const local = readLocal();
+    if (local === 'ERR' || !Array.isArray(local) && local !== null) {
+      lsOk = false;
+      matches = [];
+    } else {
+      lsOk = true;
+      matches = Array.isArray(local) ? local : [];
+      try { localStorage.setItem(LS_KEY + '-probe', '1'); localStorage.removeItem(LS_KEY + '-probe'); }
+      catch (e) { lsOk = false; }
+    }
+  }
+  matches.sort((a, b) => b.createdAt - a.createdAt);
+  matches.forEach((m) => {
+    if (!Array.isArray(m.annotations)) m.annotations = [];
+    if (!Array.isArray(m.media)) m.media = [];
+  });
+  if (hasStore() && !matches.length) {
+    const rec = { id: uid(), title: '对局 1', createdAt: Date.now(), annotations: [], media: [] };
+    matches = [rec];
+    if (db) { try { await dbPut('matches', rec); } catch (e) { /* ignore */ } } else writeLocal();
+  }
+  if (db) setHint('数据仅保存在本机浏览器');
+  else if (lsOk) setHint('浏览器不保存大文件：刷新后重新导入同名素材即可接回批注');
+  else setHint('本地存储不可用：刷新页面会丢数据');
+
+  currentId = matches[0] ? matches[0].id : null;
+  const m = currentMatch();
+  activeMediaId = m && m.media[0] ? m.media[0].id : null;
+  await loadBlobs(m);
+  renderAll();
+}
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+init();
+</script>
+</body>
+</html>
