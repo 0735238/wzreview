@@ -222,6 +222,114 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   .dual-box{flex:none;aspect-ratio:16/9;min-height:0}
   .dual-view{overflow-y:auto}
 }
+
+/* ---------- 封面页精修 ---------- */
+.cover-notes-intro{display:none}
+body.mode-single .cover-stage{
+  position:relative;
+  gap:12px;
+  padding:18px 20px 16px;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#2b3448 transparent;
+  background:
+    radial-gradient(720px 280px at 8% -12%, rgba(232,180,74,.13), transparent 62%),
+    radial-gradient(620px 320px at 100% 0%, rgba(56,132,190,.14), transparent 60%),
+    linear-gradient(160deg,#121927 0%,#0d1119 55%,#11151e 100%);
+}
+.cover-head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:14px 18px;flex-wrap:wrap}
+.cover-head-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.cover-kicker{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+.cover-kicker::before{content:'';width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+.cover-kicker .sep{color:#4b5468;font-weight:400;letter-spacing:0}
+.cover-kicker .cn{color:#c8d0e0;letter-spacing:.08em;font-weight:600}
+.cover-title{margin:0;font-size:clamp(19px,2vw,25px);line-height:1.25;font-weight:800;color:#f4f6fb;letter-spacing:.02em;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cover-meta{display:flex;flex-wrap:wrap;gap:6px}
+.cover-meta-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#a9b3c7;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.cover-actions{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap}
+.cover-action-btn{border-radius:10px;padding:8px 13px;font-size:12.5px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);color:#dfe6f3;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.cover-action-btn:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18)}
+.cover-action-btn:active{transform:translateY(1px)}
+.cover-action-btn.primary-ghost{border-color:rgba(232,180,74,.45);color:var(--accent);background:rgba(232,180,74,.08)}
+.cover-action-btn.primary-ghost:hover{background:rgba(232,180,74,.16);border-color:rgba(232,180,74,.7)}
+body.mode-single .cover-viewer{
+  flex:1 1 auto;
+  min-height:250px;
+  padding:14px;
+  border-radius:18px;
+  border:1px solid rgba(232,180,74,.22);
+  background:#070b12;
+  box-shadow:0 22px 55px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+  isolation:isolate;
+}
+.cover-viewer::before{content:'';position:absolute;inset:-28px;background-image:var(--cover-bg,none);background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(30px) brightness(.32) saturate(1.15);opacity:.9;z-index:0;pointer-events:none}
+.cover-viewer::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(4,7,12,.55) 100%);z-index:1;pointer-events:none}
+.cover-viewer img{position:relative;z-index:2;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);display:block}
+.cover-viewer .dropzone,.cover-empty{position:relative;z-index:2}
+.cover-empty{align-items:center;gap:8px;max-width:440px;padding:26px 22px;border:1px dashed rgba(232,180,74,.35);border-radius:18px;background:rgba(10,14,22,.55);backdrop-filter:blur(6px)}
+.cover-empty .ce-icon{font-size:30px;line-height:1;width:60px;height:60px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(160deg,rgba(232,180,74,.22),rgba(232,180,74,.05));border:1px solid rgba(232,180,74,.25);margin-bottom:4px}
+.cover-empty .big{font-size:19px;font-weight:800;color:#f2f5fb;letter-spacing:.02em}
+.cover-empty .sub{font-size:12.5px;color:#9aa5b9;line-height:1.75;max-width:340px}
+.cover-empty .btn{margin-top:6px;border-radius:10px;padding:9px 18px;box-shadow:0 8px 22px rgba(232,180,74,.25)}
+.cover-shelf{flex:none;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.06)}
+.cover-shelf[hidden]{display:none}
+.cover-shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11.5px;color:#98a3b8}
+.cover-shelf-head b{font-size:12px;color:#cbd4e4;font-weight:700;letter-spacing:.08em}
+.cover-shelf-head em{font-style:normal;font-size:11px;color:#7e899e}
+.cover-media{gap:8px;padding-bottom:1px}
+.cover-media .media-chip{background:rgba(16,22,33,.85);border:1px solid rgba(255,255,255,.08);border-radius:11px;padding:6px 9px;gap:8px;transition:border-color .18s ease,background .18s ease}
+.cover-media .media-chip:hover{border-color:rgba(232,180,74,.35);background:rgba(24,32,47,.95)}
+.cover-media .media-chip.active{border-color:rgba(232,180,74,.75);background:linear-gradient(180deg,rgba(232,180,74,.16),rgba(232,180,74,.05));box-shadow:inset 0 0 0 1px rgba(232,180,74,.18)}
+.cover-media .media-chip img{width:38px;height:38px;border-radius:8px;object-fit:cover}
+.cover-media .media-chip .nm{max-width:160px;font-size:12px;color:#dbe2ee}
+.cover-media .media-chip .ic{font-size:16px;line-height:1}
+
+body.mode-single .notes-pane{width:372px;padding:18px 16px;gap:12px;background:linear-gradient(180deg,#161b27 0%,#11151e 100%);border-left:1px solid rgba(232,180,74,.14)}
+body.mode-single .cover-notes-intro{display:flex;flex-direction:column;gap:5px;flex:none;padding:2px 2px 0}
+.cover-notes-intro .cni-kicker{font-size:10.5px;letter-spacing:.2em;color:var(--accent);font-weight:800;display:flex;align-items:center;gap:7px}
+.cni-kicker::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(232,180,74,.35),transparent)}
+.cover-notes-intro .cni-title{font-size:17px;font-weight:800;color:#f1f4fa;letter-spacing:.02em;line-height:1.35;margin-top:2px}
+.cover-notes-intro .cni-sub{font-size:12px;color:#8f9ab0;line-height:1.6}
+body.mode-single .note-form{padding:12px;gap:10px;border-radius:15px;background:linear-gradient(160deg,rgba(232,180,74,.11),rgba(232,180,74,.035) 55%,rgba(255,255,255,.02));border:1px solid rgba(232,180,74,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 28px rgba(0,0,0,.16)}
+body.mode-single #noteTarget{font-size:12px;letter-spacing:.08em;color:#f0c56a;font-weight:700}
+body.mode-single #noteTarget::before{content:'✦ '}
+body.mode-single #addNoteBtn{border-radius:9px;padding:6px 12px;box-shadow:0 6px 16px rgba(232,180,74,.22)}
+body.mode-single .note-form input,body.mode-single .note-form textarea{background:rgba(7,10,16,.5);border-color:rgba(255,255,255,.09);border-radius:10px;padding:9px 11px}
+body.mode-single .note-form input:focus,body.mode-single .note-form textarea:focus{border-color:rgba(232,180,74,.65);box-shadow:0 0 0 3px rgba(232,180,74,.12)}
+body.mode-single .note-form textarea{min-height:96px;line-height:1.65}
+.cover-tag-row{display:none;flex-wrap:wrap;gap:6px}
+body.mode-single .cover-tag-row{display:flex}
+.cover-tag-row button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#b9c4d6;border-radius:999px;padding:3px 11px;font-size:11.5px;line-height:1.5;transition:all .15s ease}
+.cover-tag-row button:hover{border-color:rgba(232,180,74,.55);color:#f0c56a;background:rgba(232,180,74,.12)}
+body.mode-single .note-list-head{border-top-color:rgba(255,255,255,.07);padding-top:12px;font-size:11.5px;letter-spacing:.03em}
+body.mode-single .note-item{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+body.mode-single .note-text{font-size:13.5px;line-height:1.68;color:#e4e9f3}
+body.mode-single .tag{background:rgba(232,180,74,.14);color:#f0c56a;border:1px solid rgba(232,180,74,.2)}
+body.mode-single .empty-tip{font-size:12.5px;line-height:1.8;padding:10px 2px;color:#8f9ab0}
+
+@media (max-width:1179px){
+  body.mode-single .notes-pane{width:310px}
+  body.mode-single .cover-stage{padding:14px 14px 12px}
+}
+@media (max-width:859px){
+  body.mode-single .notes-pane{width:100%;padding:12px 10px;gap:10px}
+  body.mode-single .cover-stage{padding:12px 10px;gap:10px;overflow-y:auto}
+  .cover-head{align-items:flex-start;flex-direction:column;gap:10px}
+  .cover-head-main{width:100%}
+  .cover-title{font-size:19px}
+  .cover-actions{width:100%}
+  .cover-actions .cover-action-btn{flex:1;justify-content:center;padding:9px 8px;font-size:12.5px}
+  body.mode-single .cover-viewer{flex:0 0 auto;height:clamp(210px,46vh,380px);min-height:0;border-radius:14px;padding:10px}
+  .cover-media .media-chip img{width:34px;height:34px}
+  .cover-media .media-chip .nm{max-width:130px}
+  body.mode-single .note-form{padding:11px;gap:9px}
+  body.mode-single .note-form textarea{min-height:88px}
+  .cover-notes-intro .cni-title{font-size:16px}
+}
+@media (max-height:640px) and (min-width:860px){
+  body.mode-single .cover-viewer{min-height:180px}
+  body.mode-single .cover-stage{padding-top:12px;padding-bottom:10px}
+}
 </style>
 </head>
 <body>
@@ -253,9 +361,20 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
       <button type="button" class="mode-btn" data-mode="dual">双视角</button>
       <button type="button" class="mode-btn" data-mode="clip">片段批注</button>
     </div>
-    <div id="viewSingle" class="workspace">
-      <section class="stage">
-        <div id="viewer" class="viewer"></div>
+    <div id="viewSingle" class="workspace cover-workspace">
+      <section class="stage cover-stage">
+        <div class="cover-head">
+          <div class="cover-head-main">
+            <div class="cover-kicker">MATCH COVER <span class="sep">/</span> <span class="cn">对局封面</span></div>
+            <h3 id="coverTitle" class="cover-title">未选择对局</h3>
+            <div id="coverMeta" class="cover-meta"></div>
+          </div>
+          <div class="cover-actions">
+            <button id="coverGoDual" type="button" class="btn cover-action-btn" title="打开双视角回放">▶ 双视角回放</button>
+            <button id="coverGoClip" type="button" class="btn cover-action-btn primary-ghost" title="打开片段批注">✂ 片段批注</button>
+          </div>
+        </div>
+        <div id="viewer" class="viewer cover-viewer"></div>
         <div id="timelineWrap" class="timeline-wrap hidden">
           <div id="track" class="track">
             <div id="progress" class="progress"></div>
@@ -263,13 +382,21 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
           </div>
           <div id="timeLabel" class="time-label">00:00 / 00:00</div>
         </div>
-        <div id="mediaStrip" class="media-strip"></div>
+        <div id="coverShelf" class="cover-shelf" hidden>
+          <div class="cover-shelf-head"><b>本局素材</b><em>点视频去「双视角」查看 · 点 ✕ 可移除</em></div>
+          <div id="mediaStrip" class="media-strip cover-media"></div>
+        </div>
       </section>
       <aside id="notesPane" class="notes-pane">
+        <div class="cover-notes-intro">
+          <div class="cni-kicker">REVIEW NOTES</div>
+          <div class="cni-title">这局打得怎么样？</div>
+          <div class="cni-sub">一句话写结果，再写一个下次要改的点。</div>
+        </div>
         <div class="note-form">
           <div class="note-head">
-            <span id="noteTarget">先导入素材</span>
-            <button id="addNoteBtn" class="btn primary small">＋ 添加批注</button>
+            <span id="noteTarget">本局总结</span>
+            <button id="addNoteBtn" class="btn primary small">＋ 记一条</button>
           </div>
           <input id="tagInput" list="tagOptions" placeholder="类型（可自定义）：失误 / 亮点 / 丢龙 / 空转…" autocomplete="off">
           <datalist id="tagOptions">
@@ -282,6 +409,12 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
             <option value="节奏"></option>
             <option value="待定"></option>
           </datalist>
+          <div class="cover-tag-row">
+            <button type="button" data-cover-tag="亮点">✦ 亮点</button>
+            <button type="button" data-cover-tag="失误">✕ 失误</button>
+            <button type="button" data-cover-tag="节奏">◆ 节奏</button>
+            <button type="button" data-cover-tag="心态">● 心态</button>
+          </div>
           <textarea id="noteText" placeholder="写一句：当时看到什么？当时怎么想？更好选择是什么？（Ctrl+Enter 添加）"></textarea>
         </div>
         <div class="note-list-head"><span>批注<button id="exportBtn2" class="btn small export-btn export-mobile" title="把本局批注导出为文本">导出</button></span><span id="noteCount"></span></div>
@@ -589,6 +722,10 @@ function renderHeader() {
   $('#exportBtn').disabled = !m;
   $('#exportBtn2').disabled = !m;
   $('#addNoteBtn').disabled = !canAnnotate();
+  $('#addNoteBtn').textContent = mode === 'single' ? '＋ 记一条' : '＋ 添加批注';
+  $('#noteText').placeholder = mode === 'single'
+    ? '一句话总结：这局打得怎么样？下次重点改什么？'
+    : '写一句：当时看到什么？当时怎么想？更好选择是什么？（Ctrl+Enter 添加）';
 }
 
 function updateTimeUI() {
@@ -618,10 +755,38 @@ function renderMarkers() {
   });
 }
 
+function renderCoverMeta(m) {
+  const title = $('#coverTitle');
+  if (title) title.textContent = m ? m.title : '还没有对局';
+  const el = $('#coverMeta');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!m) return;
+  const imgs = m.media.filter((x) => x.kind === 'image').length;
+  const vids = m.media.filter((x) => x.kind === 'video').length;
+  const d = new Date(m.createdAt || Date.now());
+  const items = [];
+  if (m.clips && m.clips.length) items.push('🎞 ' + m.clips.length + ' 个片段');
+  items.push('📝 ' + m.annotations.length + ' 条批注');
+  if (imgs) items.push('🖼 ' + imgs + ' 张截图');
+  if (vids) items.push('🎬 ' + vids + ' 段录屏');
+  items.push('📅 ' + d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()));
+  items.forEach((t) => {
+    const sp = document.createElement('span');
+    sp.className = 'cover-meta-item';
+    sp.textContent = t;
+    el.appendChild(sp);
+  });
+}
+
 function renderStage() {
   const m = currentMatch();
   const viewer = $('#viewer');
   viewer.innerHTML = '';
+  viewer.style.removeProperty('--cover-bg');
+  renderCoverMeta(m);
+  const shelf = $('#coverShelf');
+  if (shelf) shelf.hidden = !(m && m.media.length);
   videoEl = null;
   duration = 0;
   $('#markers').innerHTML = '';
@@ -652,6 +817,7 @@ function renderStage() {
       chip.appendChild(img);
     } else {
       const ic = document.createElement('span');
+      ic.className = 'ic';
       ic.textContent = mm.kind === 'video' ? '🎬' : '🖼';
       chip.appendChild(ic);
     }
@@ -669,12 +835,13 @@ function renderStage() {
 
   const cover = images.find((x) => x.id === activeMediaId) || null;
   if (!cover) {
-    const coverEmpty = emptyState('上传结算界面当封面', '点下面按钮选一张结算截图；视频只在「双视角 / 片段批注」里播放，不会占封面');
+    const coverEmpty = document.createElement('div');
+    coverEmpty.className = 'dropzone cover-empty';
+    coverEmpty.innerHTML = '<div class="ce-icon">🖼</div><div class="big">上传结算界面当封面</div><div class="sub">把结算截图拖到页面任意位置，或点下面按钮选择。<br>视频只放进「双视角 / 片段批注」，不会占封面。</div>';
     const coverBtn = document.createElement('button');
     coverBtn.type = 'button';
     coverBtn.className = 'btn primary';
     coverBtn.textContent = '＋ 上传结算截图';
-    coverBtn.style.marginTop = '12px';
     coverBtn.onclick = (e) => { e.stopPropagation(); $('#fileInput').click(); };
     coverEmpty.appendChild(coverBtn);
     viewer.appendChild(coverEmpty);
@@ -691,10 +858,11 @@ function renderStage() {
     return;
   }
   $('#timelineWrap').classList.add('hidden');
+  viewer.style.setProperty('--cover-bg', 'url("' + url + '")');
   const img = document.createElement('img');
   img.src = url; img.alt = cover.name;
   viewer.appendChild(img);
-  $('#noteTarget').textContent = '封面批注';
+  $('#noteTarget').textContent = '本局总结';
 }
 
 function visibleNotes() {
@@ -727,9 +895,12 @@ function renderNotes() {
         ? '这个片段还没有批注。\n在片段关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。'
         : '先在上方选好素材和起止时间，点「＋ 插入片段」，再给这个片段写批注。';
     } else {
-      p.textContent = '还没有批注。\n封面可写一句总结：这局打得怎么样、下次重点练什么。';
-      if (mode === 'single' && !coverMedia()) {
-        p.textContent = '还没有批注。\n先在封面传一张结算截图，再写封面总结。';
+      if (mode === 'single') {
+        p.textContent = coverMedia()
+          ? '还没有复盘总结。\n写下这局打得怎么样、下次重点练什么。'
+          : '还没有复盘总结。\n先在封面传一张结算截图，再写总结。';
+      } else {
+        p.textContent = '还没有批注。\n在关键处暂停，点「＋ 添加批注」；写清：看到什么、当时怎么想、更好选择是什么。';
       }
     }
     list.appendChild(p);
@@ -1914,6 +2085,18 @@ $('#renameBtn').addEventListener('click', renameMatch);
 $('#deleteMatchBtn').addEventListener('click', deleteMatch);
 document.querySelectorAll('.export-btn').forEach((b) => b.addEventListener('click', exportNotes));
 $('#addNoteBtn').addEventListener('click', addAnnotation);
+const coverGoDualBtn = $('#coverGoDual');
+if (coverGoDualBtn) coverGoDualBtn.addEventListener('click', () => setMode('dual'));
+const coverGoClipBtn = $('#coverGoClip');
+if (coverGoClipBtn) coverGoClipBtn.addEventListener('click', () => setMode('clip'));
+document.querySelectorAll('[data-cover-tag]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const tagInput = $('#tagInput');
+    const noteText = $('#noteText');
+    if (tagInput) tagInput.value = b.dataset.coverTag || '';
+    if (noteText) noteText.focus();
+  });
+});
 $('#menuBtn').addEventListener('click', () => {
   if (document.body.classList.contains('sidebar-open')) closeSidebar(); else openSidebar();
 });
