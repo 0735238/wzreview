@@ -608,41 +608,46 @@ body.mode-clip .note-del:hover{background:rgba(255,107,107,.10);color:#ff8e8e}
 
 /* ===== iPad 双视角纯享：上方第一人称，下方全局，两路视频占满屏幕 ===== */
 .dual-pure-exit{display:none}
-html.ipad-device body.dual-pure-on{background:#000;overflow:hidden;overscroll-behavior:none}
-html.ipad-device body.dual-pure-on #viewDual{
+body.dual-pure-on{background:#000;overflow:hidden;overscroll-behavior:none}
+body.dual-pure-on #viewDual{
   position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;background:#000;scrollbar-width:none;
 }
-html.ipad-device body.dual-pure-on #viewDual::-webkit-scrollbar{display:none}
-html.ipad-device body.dual-pure-on .sidebar,
-html.ipad-device body.dual-pure-on .topbar,
-html.ipad-device body.dual-pure-on .modebar,
-html.ipad-device body.dual-pure-on .mobile-nav,
-html.ipad-device body.dual-pure-on #mobileNav,
-html.ipad-device body.dual-pure-on #backdrop{display:none !important}
-html.ipad-device body.dual-pure-on #viewDual .studio-head,
-html.ipad-device body.dual-pure-on #viewDual .dual-toolbar,
-html.ipad-device body.dual-pure-on #viewDual .dual-head,
-html.ipad-device body.dual-pure-on #viewDual .dual-bar{display:none !important}
-html.ipad-device body.dual-pure-on #viewDual .dual-grid{
+body.dual-pure-on #viewDual::-webkit-scrollbar{display:none}
+body.dual-pure-on .sidebar,
+body.dual-pure-on .topbar,
+body.dual-pure-on .modebar,
+body.dual-pure-on .mobile-nav,
+body.dual-pure-on #mobileNav,
+body.dual-pure-on #backdrop{display:none !important}
+body.dual-pure-on #viewDual .studio-head,
+body.dual-pure-on #viewDual .dual-toolbar,
+body.dual-pure-on #viewDual .dual-head,
+body.dual-pure-on #viewDual .dual-bar{display:none !important}
+body.dual-pure-on #viewDual .dual-grid{
   flex:1 1 auto;min-height:0;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) !important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:2px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;background:#000;
 }
-html.ipad-device body.dual-pure-on #viewDual .dual-card{
+body.dual-pure-on #viewDual .dual-card{
   height:100%;min-height:0;display:flex;flex-direction:column;background:#000 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:hidden;--role:#000;
 }
-html.ipad-device body.dual-pure-on #viewDual .dual-box{
+body.dual-pure-on #viewDual .dual-box{
   flex:1 1 auto;min-height:0;height:100%;aspect-ratio:auto !important;border-radius:0 !important;background:#000 !important;overflow:hidden;
 }
-html.ipad-device body.dual-pure-on #viewDual .dual-box video{
+body.dual-pure-on #viewDual .dual-box video{
   position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#000;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
 }
-html.ipad-device body.dual-pure-on #viewDual .dual-box .empty-state{
+body.dual-pure-on #viewDual .dual-box .empty-state{
   background:#000;color:#c9d2e2;border:0;padding:0 16px;text-align:center;
 }
-html.ipad-device body.dual-pure-on .dual-pure-exit{
+body.dual-pure-on .dual-pure-exit{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);z-index:220;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(8,12,20,.72);color:#eaf0fa;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.02em;cursor:pointer;opacity:0;pointer-events:auto;transition:opacity .28s ease;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
-html.ipad-device body.dual-pure-on .dual-pure-exit.show,
-html.ipad-device body.dual-pure-on .dual-pure-exit:active{opacity:1}
+body.dual-pure-on .dual-pure-exit.show,
+body.dual-pure-on .dual-pure-exit:active{opacity:1}
+/* 电脑端：点工作台里「纯享观看」进入同一套上下满屏布局；手机和 iPad 隐藏该按钮（iPad 自动进入） */
+.dual-pure-btn{border-color:rgba(242,193,90,.45);color:#f2c15a;background:rgba(242,193,90,.08)}
+.dual-pure-btn:hover{background:rgba(242,193,90,.16);border-color:rgba(242,193,90,.7)}
+html.ipad-device .dual-pure-btn{display:none !important}
+@media (max-width: 640px){.dual-pure-btn{display:none !important}}
 </style>
 </head>
 <body>
@@ -765,6 +770,7 @@ html.ipad-device body.dual-pure-on .dual-pure-exit:active{opacity:1}
           <button id="dualGlobalClipBtn" type="button" class="btn small dual-clip-btn" title="从全局回放当前画面开始，预选 3 秒片段；进去后可拖圆点改任意时段">✂ 选片段</button>
         </div>
         <button id="dualImportBtn" type="button" class="btn small dual-import-btn">＋ 导入视频</button>
+        <button id="dualPureBtn" type="button" class="btn small dual-pure-btn" title="上下两路视频纯享占满屏幕（上和下各一路，按 Esc 或点退出返回）">⛶ 纯享观看</button>
         <span id="dualHint"></span>
       </div>
       <div class="dual-grid">
@@ -1951,10 +1957,14 @@ function showDualPureExit() {
   if (dualPureExitTimer) clearTimeout(dualPureExitTimer);
   dualPureExitTimer = setTimeout(() => b.classList.remove('show'), 2800);
 }
+let dualPureManual = false;
 function updateIpadPure() {
   const m = currentMatch();
   const hasVid = (id) => !!(m && id && m.media.some((x) => x.id === id && x.kind === 'video'));
-  const on = IS_IPAD && mode === 'dual' && hasVid(m && m.dual.firstId) && hasVid(m && m.dual.globalId) && m.dual.firstId !== m.dual.globalId;
+  const rolesReady = !!(m && m.dual && hasVid(m.dual.firstId) && hasVid(m.dual.globalId) && m.dual.firstId !== m.dual.globalId);
+  if (mode !== 'dual' && dualPureManual) dualPureManual = false;
+  if (!rolesReady && dualPureManual) dualPureManual = false;
+  const on = mode === 'dual' && rolesReady && (IS_IPAD || dualPureManual);
   const was = document.body.classList.contains('dual-pure-on');
   document.body.classList.toggle('dual-pure-on', on);
   const b = $('#dualPureExit');
@@ -2862,7 +2872,29 @@ const dualPureExitEl = $('#dualPureExit');
 if (dualPureExitEl) dualPureExitEl.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopPropagation();
-  setMode('single');
+  if (IS_IPAD) {
+    setMode('single');
+  } else {
+    // 电脑端退出纯享回到双视角工作台，方便换片/调倍速；iPad 没有工作台，直接回封面
+    dualPureManual = false;
+    updateIpadPure();
+  }
+});
+const dualPureBtnEl = $('#dualPureBtn');
+if (dualPureBtnEl) dualPureBtnEl.addEventListener('click', () => {
+  const m = currentMatch();
+  if (!m) return;
+  dualPureManual = true;
+  if (!updateIpadPure()) {
+    dualPureManual = false;
+    alert('请先在上方「第一视角」和下方「全局回放」里各选好一个视频，再点纯享观看');
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('dual-pure-on')) {
+    if (IS_IPAD) setMode('single');
+    else { dualPureManual = false; updateIpadPure(); }
+  }
 });
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
