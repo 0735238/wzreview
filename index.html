@@ -440,6 +440,13 @@ function currentMedia() {
   if (!m) return null;
   return m.media.find((x) => x.id === activeMediaId) || null;
 }
+function coverMedia() {
+  const m = currentMatch();
+  if (!m) return null;
+  const images = m.media.filter((x) => x.kind === 'image');
+  if (!images.length) return null;
+  return images.find((x) => x.id === activeMediaId) || images[0];
+}
 function hasStore() { return !!(db || lsOk); }
 function readLocal() {
   try {
@@ -523,7 +530,10 @@ function activeClip() {
 function canAnnotate() {
   const m = currentMatch();
   if (!m) return false;
-  if (mode === 'single') return !!(activeMediaId && blobMap.has(activeMediaId));
+  if (mode === 'single') {
+    const c = coverMedia();
+    return !!(c && blobMap.has(c.id));
+  }
   if (mode === 'clip') {
     const c = activeClip();
     return !!(c && blobMap.has(c.mediaId) && m.media.some((x) => x.id === c.mediaId));
@@ -627,8 +637,9 @@ function renderStage() {
     $('#noteTarget').textContent = '先新建对局';
     return;
   }
-  if (m.media.length && !m.media.some((x) => x.id === activeMediaId)) {
-    activeMediaId = m.media[0].id;
+  const images = m.media.filter((x) => x.kind === 'image');
+  if (!images.some((x) => x.id === activeMediaId)) {
+    activeMediaId = images.length ? images[0].id : null;
   }
 
   m.media.forEach((mm) => {
@@ -647,6 +658,7 @@ function renderStage() {
     const nm = document.createElement('span');
     nm.className = 'nm'; nm.textContent = mm.name; nm.title = mm.name;
     chip.appendChild(nm);
+    chip.title = mm.kind === 'video' ? '视频：点击去「双视角」查看' : '封面图片';
     const x = document.createElement('button');
     x.className = 'x'; x.textContent = '✕'; x.title = '移除素材';
     x.onclick = (e) => { e.stopPropagation(); removeMedia(mm.id); };
@@ -655,8 +667,9 @@ function renderStage() {
     strip.appendChild(chip);
   });
 
-  if (!m.media.length) {
-    const coverEmpty = emptyState('上传结算界面当封面', '点下面按钮选结算截图，或把截图拖到这里');
+  const cover = images.find((x) => x.id === activeMediaId) || null;
+  if (!cover) {
+    const coverEmpty = emptyState('上传结算界面当封面', '点下面按钮选一张结算截图；视频只在「双视角 / 片段批注」里播放，不会占封面');
     const coverBtn = document.createElement('button');
     coverBtn.type = 'button';
     coverBtn.className = 'btn primary';
@@ -670,52 +683,18 @@ function renderStage() {
     return;
   }
 
-  const media = m.media.find((x) => x.id === activeMediaId);
-  if (!media) {
-    viewer.appendChild(emptyState('素材无效', '请重新导入素材'));
-    $('#timelineWrap').classList.add('hidden');
-    return;
-  }
-  const url = getUrl(media.id);
+  const url = getUrl(cover.id);
   if (!url) {
-    viewer.appendChild(emptyState('素材文件丢失', '请重新导入：' + media.name));
+    viewer.appendChild(emptyState('素材文件丢失', '请重新导入：' + cover.name));
     $('#timelineWrap').classList.add('hidden');
     $('#noteTarget').textContent = '素材丢失';
     return;
   }
-
-  if (media.kind === 'video') {
-    $('#timelineWrap').classList.remove('hidden');
-    const v = document.createElement('video');
-    v.controls = true;
-    v.preload = 'metadata';
-    v.src = url;
-    v.playsInline = true;
-    v.addEventListener('loadedmetadata', () => {
-      duration = Number.isFinite(v.duration) ? v.duration : 0;
-      updateTimeUI();
-      renderMarkers();
-    });
-    v.addEventListener('timeupdate', updateTimeUI);
-    v.addEventListener('error', () => {
-      if (videoEl !== v) return;
-      videoEl = null;
-      duration = 0;
-      $('#timelineWrap').classList.add('hidden');
-      viewer.innerHTML = '';
-      viewer.appendChild(emptyState('这个视频格式浏览器放不了', '建议转成 MP4 / WebM 后重新导入：' + media.name));
-    });
-    viewer.appendChild(v);
-    videoEl = v;
-    updateTimeUI();
-    $('#noteTarget').textContent = '当前 00:00';
-  } else {
-    $('#timelineWrap').classList.add('hidden');
-    const img = document.createElement('img');
-    img.src = url; img.alt = media.name;
-    viewer.appendChild(img);
-    $('#noteTarget').textContent = '封面批注';
-  }
+  $('#timelineWrap').classList.add('hidden');
+  const img = document.createElement('img');
+  img.src = url; img.alt = cover.name;
+  viewer.appendChild(img);
+  $('#noteTarget').textContent = '封面批注';
 }
 
 function visibleNotes() {
@@ -724,6 +703,11 @@ function visibleNotes() {
   if (mode === 'clip') {
     const c = activeClip();
     return c ? m.annotations.filter((a) => a.clipId === c.id) : [];
+  }
+  if (mode === 'single') {
+    const c = coverMedia();
+    if (!c) return [];
+    return m.annotations.filter((a) => !a.clipId && a.mediaId === c.id);
   }
   return m.annotations.filter((a) => !a.clipId);
 }
@@ -744,6 +728,9 @@ function renderNotes() {
         : '先在上方选好素材和起止时间，点「＋ 插入片段」，再给这个片段写批注。';
     } else {
       p.textContent = '还没有批注。\n封面可写一句总结：这局打得怎么样、下次重点练什么。';
+      if (mode === 'single' && !coverMedia()) {
+        p.textContent = '还没有批注。\n先在封面传一张结算截图，再写封面总结。';
+      }
     }
     list.appendChild(p);
     return;
@@ -1653,6 +1640,23 @@ async function deleteMatch() {
 }
 
 function selectMedia(id) {
+  const m = currentMatch();
+  const mm = m && m.media.find((x) => x.id === id);
+  if (!mm) return;
+  if (mm.kind === 'video') {
+    if (mode === 'single') {
+      if (!m.dual.firstId) m.dual.firstId = id;
+      else if (!m.dual.globalId) m.dual.globalId = id;
+      else if (m.dual.firstId !== id && m.dual.globalId !== id) m.dual.firstId = id;
+      if (m.dual.firstId === id || m.dual.globalId === id) {
+        saveMatch(m).catch(() => {});
+        setMode('dual');
+        return;
+      }
+    }
+    alert('视频请在「双视角」或「片段批注」里查看');
+    return;
+  }
   if (id === activeMediaId) return;
   activeMediaId = id;
   renderHeader();
@@ -1692,6 +1696,7 @@ async function importFiles(fileList) {
   busy = true;
   setHint('正在导入素材…');
   let firstNewId = null;
+  let firstImageId = null;
   let failed = 0;
   const importedVideoIds = [];
   for (const file of files) {
@@ -1712,6 +1717,7 @@ async function importFiles(fileList) {
       blobMap.set(id, file);
     }
     if (kind === 'video') importedVideoIds.push(id);
+    if (kind === 'image' && !firstImageId) firstImageId = id;
     if (!firstNewId) firstNewId = id;
   }
   await saveMatch(m);
@@ -1730,7 +1736,13 @@ async function importFiles(fileList) {
       }
     }
   }
-  if (firstNewId) activeMediaId = firstNewId;
+  if (mode === 'single') {
+    if (firstImageId) activeMediaId = firstImageId;
+    else if (!m.media.some((x) => x.id === activeMediaId && x.kind === 'image')) {
+      const img = m.media.find((x) => x.kind === 'image');
+      activeMediaId = img ? img.id : null;
+    }
+  } else if (firstNewId) activeMediaId = firstNewId;
   busy = false;
   renderAll();
   setTab('stage');
@@ -1756,12 +1768,10 @@ async function addAnnotation() {
     t = Math.max(c.start, Math.min(c.end, t));
     ann = { id: uid(), mediaId: media.id, clipId: c.id, time: Math.round(t * 10) / 10, tag: rawTag || '待改进', text: text, createdAt: Date.now() };
   } else {
-    const media = currentMedia();
-    if (!media) { alert('先导入录屏或照片'); return; }
+    const media = coverMedia();
+    if (!media) { alert('先在封面传一张结算截图，或去「片段批注」写视频批注'); return; }
     if (!getUrl(media.id)) { alert('素材文件已丢失，请先重新导入：' + media.name); return; }
-    let time = null;
-    if (media.kind === 'video') time = videoEl ? Math.round((videoEl.currentTime || 0) * 10) / 10 : 0;
-    ann = { id: uid(), mediaId: media.id, time: time, tag: rawTag || '待改进', text: text, createdAt: Date.now() };
+    ann = { id: uid(), mediaId: media.id, time: null, tag: rawTag || '待改进', text: text, createdAt: Date.now() };
   }
   m.annotations.push(ann);
   await saveMatch(m);
@@ -1819,6 +1829,29 @@ async function jumpToAnnotation(a) {
   }
   const media = m.media.find((x) => x.id === a.mediaId);
   if (!media) { alert('找不到这条批注对应的素材（可能已移除）'); return; }
+  if (media.kind === 'video') {
+    if (mode === 'dual' && a.time != null) {
+      if (m.dual.firstId !== a.mediaId && m.dual.globalId !== a.mediaId) {
+        if (!m.dual.firstId) m.dual.firstId = a.mediaId;
+        else if (!m.dual.globalId) m.dual.globalId = a.mediaId;
+        else m.dual.firstId = a.mediaId;
+        await saveMatch(m);
+      }
+      renderAll();
+      for (let i = 0; i < 30; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        const vv = (m.dual.firstId === a.mediaId ? dualV.first : dualV.global) || dualV.first || dualV.global;
+        if (vv && vv.readyState >= 1) break;
+      }
+      const vv = (m.dual.firstId === a.mediaId ? dualV.first : dualV.global) || (m.dual.globalId === a.mediaId ? dualV.global : null);
+      if (vv) { try { vv.currentTime = a.time; } catch (e) { /* ignore */ } }
+      updateDualUI();
+      flashNote(a.id);
+      return;
+    }
+    alert('这条是视频时间轴上的旧批注，当前封面只读图片；视频批注请在「片段批注」里看。');
+    return;
+  }
   if (a.mediaId !== activeMediaId) {
     activeMediaId = a.mediaId;
     renderStage();
