@@ -606,6 +606,14 @@ body.mode-clip .note-del:hover{background:rgba(255,107,107,.10);color:#ff8e8e}
   body.mode-clip .clip-notes-intro .cni-sub{font-size:12.5px}
 }
 
+/* iPad 主屏幕 App（standalone）：系统状态栏会常驻在屏幕最上方。
+   iPadOS 在部分机型上不回报 safe-area-inset-top，这里强制预留 24px 顶部安全条，
+   让状态栏落在黑条里，不压住画面、顶栏和退出按钮。 */
+html.ipad-standalone{--ipad-top-inset:max(env(safe-area-inset-top, 0px), 24px);background:#000}
+html.ipad-standalone #app{padding-top:var(--ipad-top-inset);box-sizing:border-box}
+html.ipad-standalone body.dual-pure-on #viewDual .dual-grid{padding-top:var(--ipad-top-inset)}
+html.ipad-standalone body.dual-pure-on .dual-pure-exit{top:calc(var(--ipad-top-inset) + 10px)}
+
 /* ===== iPad 双视角纯享：上方第一人称，下方全局，两路视频占满屏幕 ===== */
 .dual-pure-exit{display:none}
 body.dual-pure-on{background:#000;overflow:hidden;overscroll-behavior:none}
@@ -924,6 +932,11 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const pad2 = (n) => String(n).padStart(2, '0');
 const IS_IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (IS_IPAD) document.documentElement.classList.add('ipad-device');
+// 从 iPad 主屏幕图标打开（standalone）时系统状态栏会盖在最上方，加类预留顶部安全条
+try {
+  const standalone = navigator.standalone === true || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
+  if (IS_IPAD && standalone) document.documentElement.classList.add('ipad-standalone');
+} catch (e) { /* ignore */ }
 
 function fmt(t) {
   t = Math.max(0, Number(t) || 0);
