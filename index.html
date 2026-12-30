@@ -57,6 +57,12 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .viewer video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000;outline:none}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .viewer.dragover{outline:2px dashed var(--accent);outline-offset:-6px}
+.drop-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(8,12,20,.84);pointer-events:none}
+.drop-overlay.show{display:flex}
+.drop-overlay .drop-box{border:2px dashed var(--accent);border-radius:18px;padding:32px 46px;text-align:center;background:rgba(20,25,36,.92);box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.drop-overlay .ic{font-size:34px;color:var(--accent);line-height:1;margin-bottom:10px}
+.drop-overlay .big{font-size:18px;font-weight:800;color:var(--text)}
+.drop-overlay .sub{font-size:13px;color:var(--muted);margin-top:6px}
 .dropzone{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);text-align:center;padding:20px;font-size:13px;line-height:1.6}
 .dropzone .big{font-size:15px;color:var(--text);font-weight:700}
 .timeline-wrap{flex:none;display:flex;align-items:center;gap:10px}
@@ -528,7 +534,10 @@ function canAnnotate() {
 function guessKind(name) {
   const ext = (name.split('.').pop() || '').toLowerCase();
   const v = ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi', 'flv', 'wmv', 'mpg', 'mpeg', '3gp'];
-  return v.includes(ext) ? 'video' : 'image';
+  const img = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'heif'];
+  if (v.includes(ext)) return 'video';
+  if (img.includes(ext)) return 'image';
+  return null;
 }
 function emptyState(title, sub) {
   const d = document.createElement('div');
@@ -1687,6 +1696,7 @@ async function importFiles(fileList) {
   const importedVideoIds = [];
   for (const file of files) {
     const kind = file.type.startsWith('video/') ? 'video' : file.type.startsWith('image/') ? 'image' : guessKind(file.name);
+    if (!kind) { failed++; continue; }
     const existing = m.media.find((x) => x.name === file.name && x.size === (file.size || 0) && x.kind === kind);
     let id;
     if (existing) {
@@ -1726,7 +1736,7 @@ async function importFiles(fileList) {
   setTab('stage');
   setHint(failed ? ('导入失败 ' + failed + ' 个（可能文件过大超出浏览器存储）')
     : db ? '数据仅保存在本机浏览器' : '素材仅本次会话有效：刷新后重新导入同名文件即可接回批注');
-  if (failed) alert('有 ' + failed + ' 个文件保存失败，可能是文件太大超出浏览器本地存储上限。');
+  if (failed) alert('有 ' + failed + ' 个文件没有导入（格式不支持或文件太大超出浏览器本地存储上限）。');
 }
 
 async function addAnnotation() {
@@ -1886,16 +1896,46 @@ $('#fileInput').addEventListener('change', async (e) => {
   await importFiles(files);
 });
 
-const viewerEl = $('#viewer');
-viewerEl.addEventListener('dragover', (e) => { e.preventDefault(); viewerEl.classList.add('dragover'); });
-viewerEl.addEventListener('dragleave', () => viewerEl.classList.remove('dragover'));
-viewerEl.addEventListener('drop', async (e) => {
-  e.preventDefault();
-  viewerEl.classList.remove('dragover');
-  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-    await importFiles([...e.dataTransfer.files]);
-  }
-});
+/* 拖拽导入：整窗任意位置可放（封面 / 双视角 / 片段批注都生效） */
+(function initFileDrop() {
+  const overlay = document.createElement('div');
+  overlay.className = 'drop-overlay';
+  overlay.innerHTML = '<div class="drop-box"><div class="ic">⬇</div><div class="big">松开导入录屏 / 照片</div><div class="sub">支持多个视频或图片 · 当前在哪个界面都可以放</div></div>';
+  document.body.appendChild(overlay);
+  const hasFiles = (e) => {
+    const dt = e.dataTransfer;
+    if (!dt) return false;
+    if (dt.types && [...dt.types].includes('Files')) return true;
+    return !!(dt.files && dt.files.length);
+  };
+  let depth = 0;
+  const show = () => overlay.classList.add('show');
+  const hide = () => { depth = 0; overlay.classList.remove('show'); };
+  window.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth++;
+    show();
+  });
+  window.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    show();
+  });
+  window.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    depth = Math.max(0, depth - 1);
+    if (depth === 0) overlay.classList.remove('show');
+  });
+  window.addEventListener('drop', async (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    hide();
+    const files = e.dataTransfer && e.dataTransfer.files ? [...e.dataTransfer.files] : [];
+    if (files.length) await importFiles(files);
+  });
+})();
 
 /* ---------- 模式切换 / 双视角 / 片段批注：事件 ---------- */
 $('#modeBar').addEventListener('click', (e) => {
