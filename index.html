@@ -630,7 +630,6 @@ html.ipad-device body:not(.dual-pure-on) #viewDual .dual-box{flex:none;width:100
 /* ===== iPad 双视角纯享：上方第一人称，下方全局，两路视频占满屏幕 ===== */
 .dual-pure-exit{display:none}
 .dual-ambient{display:none}
-.dual-tap{display:none}
 body.dual-pure-on{background:#000;overflow:hidden;overscroll-behavior:none}
 body.dual-pure-on #viewDual{
   position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;background:#000;scrollbar-width:none;
@@ -662,15 +661,8 @@ body.dual-pure-on #viewDual .dual-ambient{
 body.dual-pure-on #viewDual .dual-box video{
   position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;object-fit:contain;background:transparent !important;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
 }
-/* iPad Safari 对无控件 video 的点击不可靠：纯享模式用透明层接手势（不影响画面） */
-body.dual-pure-on #viewDual .dual-box video{pointer-events:none !important}
-body.dual-pure-on #viewDual .dual-box .dual-tap{display:block;position:absolute;inset:0;z-index:2;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-/* 纯享模式只保留画面：隐藏所有原生控件条，单击播放/暂停、双击全屏 */
-body.dual-pure-on #viewDual .dual-box video{cursor:pointer;-webkit-tap-highlight-color:transparent}
-body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls,
-body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls-enclosure,
-body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls-panel,
-body.dual-pure-on #viewDual .dual-box video::-webkit-media-controls-start-playback-button{display:none !important;opacity:0 !important;-webkit-appearance:none !important}
+/* 纯享模式只保留两路画面 + 原生进度条/控件：不放大也能拖动进度条；单击画面不会自动全屏 */
+body.dual-pure-on #viewDual .dual-box video{pointer-events:auto}
 body.dual-pure-on #viewDual .dual-box .empty-state{
   background:#000;color:#c9d2e2;border:0;padding:0 16px;text-align:center;
 }
@@ -1814,34 +1806,6 @@ function makeDualBox(box, mediaId, label, role, rate) {
   const v = document.createElement('video');
   v.controls = true; v.preload = 'metadata'; v.src = url; v.playsInline = true; v.setAttribute('playsinline', '');
   v._ambient = amb;
-  // 纯享模式隐藏原生控件后：透明层接手势（iPad Safari 上点击无控件 video 不可靠）
-  // iOS Safari 要求 play() 在用户手势调用栈内同步触发，所以单击立即执行播放/暂停；
-  // 若 260ms 内再次点击，则撤销这次切换并全屏放大当前视频。
-  const tapLayer = document.createElement('div');
-  tapLayer.className = 'dual-tap';
-  tapLayer.setAttribute('aria-hidden', 'true');
-  let pureLastTapAt = 0;
-  let pureTapWasPlaying = false;
-  const onPureTap = () => {
-    if (!document.body.classList.contains('dual-pure-on')) return;
-    const now = Date.now();
-    if (now - pureLastTapAt < 260) {
-      pureLastTapAt = 0;
-      const vs = [dualV.first, dualV.global].filter(Boolean);
-      if (pureTapWasPlaying) {
-        vs.forEach((x) => { try { const p = x.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
-      } else {
-        vs.forEach((x) => { try { x.pause(); } catch (e) {} });
-      }
-      toggleDualPureFullscreen(v);
-      return;
-    }
-    pureLastTapAt = now;
-    pureTapWasPlaying = [dualV.first, dualV.global].some((x) => x && !x.paused && !x.ended);
-    toggleDualPurePlayback();
-  };
-  v.addEventListener('click', onPureTap);
-  tapLayer.addEventListener('click', onPureTap);
   const r0 = normalizeRate(rate);
   v._appliedRate = r0;
   try { v.defaultPlaybackRate = r0; v.playbackRate = r0; } catch (e) {}
@@ -1883,7 +1847,6 @@ function makeDualBox(box, mediaId, label, role, rate) {
   v.addEventListener('loadeddata', () => paintDualAmbient(v));
   v.addEventListener('seeked', () => paintDualAmbient(v));
   box.appendChild(v);
-  box.appendChild(tapLayer);
   return v;
 }
 function updateDualUI() {
@@ -2387,28 +2350,11 @@ function syncDualPureVideoControls(on) {
   [dualV.first, dualV.global].forEach((v) => {
     if (!v) return;
     try {
-      if (on) {
-        v.controls = false;
-        v.removeAttribute('controls');
-      } else {
-        v.controls = true;
-        v.setAttribute('controls', '');
-      }
+      // 始终保留原生控件：正常（不放大）视图也能拖动进度条，单击画面不会自动全屏
+      v.controls = true;
+      v.setAttribute('controls', '');
     } catch (e) {}
   });
-  // 纯享时两路同时播放：全局小地图默认静音，避免双声道混音，也避免 Safari 把第二路音频当自动播放拦下
-  const g = dualV.global;
-  if (g) {
-    try {
-      if (on) {
-        if (g._purePrevMuted === undefined) g._purePrevMuted = !!g.muted;
-        g.muted = true;
-      } else if (g._purePrevMuted !== undefined) {
-        g.muted = g._purePrevMuted;
-        delete g._purePrevMuted;
-      }
-    } catch (e) {}
-  }
 }
 function toggleDualPurePlayback() {
   const vs = [dualV.first, dualV.global].filter(Boolean);
