@@ -117,6 +117,10 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 .dual-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;border-bottom:1px solid var(--line)}
 .dual-badge{color:var(--accent);font-weight:700;white-space:nowrap}
 .dual-info{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.dual-head-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;flex:1}
+.dual-head-right .dual-info{max-width:none;min-width:0}
+.dual-rate{flex:none;background:#0f131c;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:3px 6px;font:inherit;font-size:12px;accent-color:var(--accent)}
+.dual-rate:disabled{opacity:.45}
 .dual-box{flex:1;min-height:0;position:relative;background:#05070b;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .dual-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;outline:none}
 .dual-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
@@ -190,6 +194,9 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
   .dual-toolbar select{max-width:170px}
   .dual-bar .btn{padding:7px 10px}
   .dual-bar input[type=number]{font-size:16px;width:84px}
+  .dual-head{padding:7px 8px;gap:6px}
+  .dual-head-right{gap:6px}
+  .dual-rate{padding:2px 5px;font-size:13px}
 }
 @media (max-width:640px){
   .dual-grid{grid-template-columns:1fr;flex:none}
@@ -272,11 +279,11 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
       </div>
       <div class="dual-grid">
         <div class="dual-card">
-          <div class="dual-head"><span class="dual-badge">第一视角回放</span><span id="dualFirstInfo" class="dual-info"></span></div>
+          <div class="dual-head"><span class="dual-badge">第一视角回放</span><div class="dual-head-right"><span id="dualFirstInfo" class="dual-info"></span><select id="dualFirstRate" class="dual-rate" aria-label="第一视角倍速"></select></div></div>
           <div id="dualFirstBox" class="dual-box"></div>
         </div>
         <div class="dual-card">
-          <div class="dual-head"><span class="dual-badge">全局回放</span><span id="dualGlobalInfo" class="dual-info"></span></div>
+          <div class="dual-head"><span class="dual-badge">全局回放</span><div class="dual-head-right"><span id="dualGlobalInfo" class="dual-info"></span><select id="dualGlobalRate" class="dual-rate" aria-label="全局回放倍速"></select></div></div>
           <div id="dualGlobalBox" class="dual-box"></div>
         </div>
       </div>
@@ -478,6 +485,8 @@ function ensureMatchShape(m) {
   if (typeof m.dual.offset !== 'number' || !Number.isFinite(m.dual.offset)) m.dual.offset = 0;
   if (m.dual.firstId === undefined) m.dual.firstId = null;
   if (m.dual.globalId === undefined) m.dual.globalId = null;
+  m.dual.firstRate = normalizeRate(m.dual.firstRate);
+  m.dual.globalRate = normalizeRate(m.dual.globalRate);
 }
 function activeClip() {
   const m = currentMatch();
@@ -785,6 +794,54 @@ function renderNotes() {
 }
 
 /* ---------- 双视角回放 ---------- */
+const DUAL_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+const RATE_HINT = '两路倍速不同：自动同步校正已关闭';
+function normalizeRate(r) {
+  const n = Number(r);
+  if (!Number.isFinite(n)) return 1;
+  const c = Math.min(3, Math.max(0.5, n));
+  let best = 1, bestD = Infinity;
+  DUAL_RATES.forEach((x) => { const d = Math.abs(x - c); if (d < bestD) { bestD = d; best = x; } });
+  return best;
+}
+function dualRatesDiffer(m) {
+  if (!m || !dualV.first || !dualV.global) return false;
+  return Math.abs((Number(m.dual.firstRate) || 1) - (Number(m.dual.globalRate) || 1)) > 0.001;
+}
+function fillRateSelect(sel, value, disabled) {
+  sel.innerHTML = '';
+  DUAL_RATES.forEach((r) => {
+    const o = document.createElement('option');
+    o.value = String(r); o.textContent = r + '×';
+    sel.appendChild(o);
+  });
+  sel.value = String(normalizeRate(value));
+  sel.disabled = !!disabled;
+}
+function syncDualRateUI() {
+  const m = currentMatch();
+  fillRateSelect($('#dualFirstRate'), m ? m.dual.firstRate : 1, !dualV.first);
+  fillRateSelect($('#dualGlobalRate'), m ? m.dual.globalRate : 1, !dualV.global);
+  const hint = $('#dualHint');
+  if (m && dualRatesDiffer(m)) hint.textContent = RATE_HINT;
+  else if (hint.textContent === RATE_HINT) hint.textContent = '';
+}
+function applyDualRate(role, rate) {
+  const v = role === 'first' ? dualV.first : dualV.global;
+  if (!v) return;
+  const r = normalizeRate(rate);
+  v._appliedRate = r;
+  try { v.defaultPlaybackRate = r; v.playbackRate = r; } catch (e) {}
+}
+async function setDualRate(role, rate) {
+  const m = currentMatch();
+  if (!m) return;
+  const r = normalizeRate(rate);
+  m.dual[role === 'first' ? 'firstRate' : 'globalRate'] = r;
+  applyDualRate(role, r);
+  syncDualRateUI();
+  await saveMatch(m);
+}
 function dualKey(m) {
   if (!m) return '';
   return [m.id, m.dual.firstId || '', blobMap.has(m.dual.firstId) ? '1' : '0', m.dual.globalId || '', blobMap.has(m.dual.globalId) ? '1' : '0'].join('|');
@@ -804,7 +861,7 @@ function fillDualSelect(sel, m, selected) {
   });
   sel.value = vids.some((x) => x.id === selected) ? selected : '';
 }
-function makeDualBox(box, mediaId, label) {
+function makeDualBox(box, mediaId, label, role, rate) {
   const m = currentMatch();
   box.innerHTML = '';
   if (!mediaId) {
@@ -823,6 +880,20 @@ function makeDualBox(box, mediaId, label) {
   }
   const v = document.createElement('video');
   v.controls = true; v.preload = 'metadata'; v.src = url; v.playsInline = true; v.setAttribute('playsinline', '');
+  const r0 = normalizeRate(rate);
+  v._appliedRate = r0;
+  try { v.defaultPlaybackRate = r0; v.playbackRate = r0; } catch (e) {}
+  v.addEventListener('ratechange', () => {
+    if (v._appliedRate === v.playbackRate) return;
+    // 用户通过视频原生菜单改了倍速：同步到下拉框并保存
+    const mm = currentMatch();
+    if (!mm || !role) { v._appliedRate = v.playbackRate; return; }
+    const nr = normalizeRate(v.playbackRate);
+    mm.dual[role === 'first' ? 'firstRate' : 'globalRate'] = nr;
+    applyDualRate(role, nr);
+    syncDualRateUI();
+    saveMatch(mm);
+  });
   v.addEventListener('timeupdate', updateDualUI);
   v.addEventListener('loadedmetadata', () => {
     if (!Number.isFinite(v.duration)) {
@@ -870,6 +941,8 @@ function renderDual(force) {
     makeDualBox($('#dualGlobalBox'), null, '全局回放');
     $('#dualFirstInfo').textContent = '';
     $('#dualGlobalInfo').textContent = '';
+    $('#dualHint').textContent = '';
+    syncDualRateUI();
     updateDualUI();
     return;
   }
@@ -879,11 +952,12 @@ function renderDual(force) {
   $('#dualGlobalInfo').textContent = gMedia ? gMedia.name : '';
   $('#dualOffset').value = m.dual.offset || 0;
   const key = dualKey(m);
-  if (!force && key === dualBuiltKey) { updateDualUI(); return; }
+  if (!force && key === dualBuiltKey) { syncDualRateUI(); updateDualUI(); return; }
   dualBuiltKey = key;
-  dualV.first = makeDualBox($('#dualFirstBox'), m.dual.firstId, '第一视角');
-  dualV.global = makeDualBox($('#dualGlobalBox'), m.dual.globalId, '全局回放');
+  dualV.first = makeDualBox($('#dualFirstBox'), m.dual.firstId, '第一视角', 'first', m.dual.firstRate);
+  dualV.global = makeDualBox($('#dualGlobalBox'), m.dual.globalId, '全局回放', 'global', m.dual.globalRate);
   $('#dualHint').textContent = '';
+  syncDualRateUI();
   updateDualUI();
 }
 function dualPlayAll() {
@@ -891,7 +965,7 @@ function dualPlayAll() {
   if (!m) return;
   const f = dualV.first, g = dualV.global;
   if (!f && !g) { $('#dualHint').textContent = '先给两个窗口选好视频'; return; }
-  if ($('#dualSyncCheck').checked && f && g) {
+  if ($('#dualSyncCheck').checked && f && g && !dualRatesDiffer(m)) {
     const off = Number(m.dual.offset) || 0;
     const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
     try { g.currentTime = Math.max(0, Math.min(gd, (f.currentTime || 0) + off)); } catch (e) {}
@@ -909,7 +983,7 @@ function dualSeekBoth(t) {
   const m = currentMatch();
   if (!m) return;
   const f = dualV.first, g = dualV.global;
-  const sync = $('#dualSyncCheck').checked;
+  const sync = $('#dualSyncCheck').checked && !dualRatesDiffer(m);
   const off = Number(m.dual.offset) || 0;
   if (f) { try { f.currentTime = t; } catch (e) {} }
   if (g) {
@@ -1289,6 +1363,7 @@ async function selectMatch(id) {
 async function newMatch() {
   if (!hasStore()) { alert('本地存储不可用，无法保存对局'); return; }
   const rec = { id: uid(), title: '对局 ' + (matches.length + 1), createdAt: Date.now(), annotations: [], media: [], clips: [], dual: { firstId: null, globalId: null, offset: 0 } };
+  ensureMatchShape(rec);
   matches.unshift(rec);
   currentId = rec.id;
   activeMediaId = null;
@@ -1620,7 +1695,7 @@ $('#dualRestartBtn').addEventListener('click', () => {
 $('#dualSyncCheck').addEventListener('change', () => {
   const m = currentMatch();
   const f = dualV.first, g = dualV.global;
-  if (m && $('#dualSyncCheck').checked && f && g) {
+  if (m && $('#dualSyncCheck').checked && f && g && !dualRatesDiffer(m)) {
     const off = Number(m.dual.offset) || 0;
     const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
     try { g.currentTime = Math.max(0, Math.min(gd, (f.currentTime || 0) + off)); } catch (e) {}
@@ -1635,12 +1710,14 @@ $('#dualOffset').addEventListener('change', async (e) => {
   e.target.value = m.dual.offset;
   await saveMatch(m);
   const f = dualV.first, g = dualV.global;
-  if ($('#dualSyncCheck').checked && f && g) {
+  if ($('#dualSyncCheck').checked && f && g && !dualRatesDiffer(m)) {
     const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
     try { g.currentTime = Math.max(0, Math.min(gd, (f.currentTime || 0) + m.dual.offset)); } catch (err) {}
   }
   updateDualUI();
 });
+$('#dualFirstRate').addEventListener('change', (e) => { setDualRate('first', Number(e.target.value)); });
+$('#dualGlobalRate').addEventListener('change', (e) => { setDualRate('global', Number(e.target.value)); });
 $('#dualSeek').addEventListener('input', (e) => {
   const master = dualV.first || dualV.global;
   if (!master) return;
@@ -1774,6 +1851,7 @@ async function init() {
   matches.forEach((m) => ensureMatchShape(m));
   if (hasStore() && !matches.length) {
     const rec = { id: uid(), title: '对局 1', createdAt: Date.now(), annotations: [], media: [], clips: [], dual: { firstId: null, globalId: null, offset: 0 } };
+    ensureMatchShape(rec);
     matches = [rec];
     if (db) { try { await dbPut('matches', rec); } catch (e) { /* ignore */ } } else writeLocal();
   }
@@ -1794,6 +1872,7 @@ setInterval(() => {
   const m = currentMatch();
   const f = dualV.first, g = dualV.global;
   if (!m || !f || !g) return;
+  if (dualRatesDiffer(m)) return;
   if (f.paused || g.paused) return;
   const gd = Number.isFinite(g.duration) ? g.duration : 1e9;
   const want = Math.max(0, Math.min(gd, (f.currentTime || 0) + (Number(m.dual.offset) || 0)));
