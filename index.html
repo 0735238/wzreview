@@ -614,6 +614,19 @@ html.ipad-standalone #app{padding-top:var(--ipad-top-inset);box-sizing:border-bo
 html.ipad-standalone body.dual-pure-on #viewDual .dual-grid{padding-top:var(--ipad-top-inset)}
 html.ipad-standalone body.dual-pure-on .dual-pure-exit{top:calc(var(--ipad-top-inset) + 10px)}
 
+/* iPad：侧栏改成抽屉，把横向空间全部留给视频画面 */
+html.ipad-device .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;width:280px;max-width:82vw;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 30px rgba(0,0,0,.5);padding-top:max(16px,env(safe-area-inset-top))}
+html.ipad-device .menu-btn{display:inline-flex}
+html.ipad-device body.sidebar-open .sidebar{transform:none}
+html.ipad-device body.sidebar-open .backdrop{display:block}
+html.ipad-standalone.ipad-device .sidebar{padding-top:calc(var(--ipad-top-inset) + 12px)}
+
+/* iPad 非纯享双视角：第一视角在上、全局在下；视频框全宽 16:9，像横屏手机一样大，可上下滑 */
+html.ipad-device body:not(.dual-pure-on) #viewDual{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 10px calc(16px + env(safe-area-inset-bottom,0px));gap:10px}
+html.ipad-device body:not(.dual-pure-on) #viewDual .dual-grid{display:flex;flex-direction:column;flex:none;min-height:0;gap:12px}
+html.ipad-device body:not(.dual-pure-on) #viewDual .dual-card{flex:none;width:100%;height:auto;min-height:0}
+html.ipad-device body:not(.dual-pure-on) #viewDual .dual-box{flex:none;width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+
 /* ===== iPad 双视角纯享：上方第一人称，下方全局，两路视频占满屏幕 ===== */
 .dual-pure-exit{display:none}
 body.dual-pure-on{background:#000;overflow:hidden;overscroll-behavior:none}
@@ -651,6 +664,12 @@ body.dual-pure-on .dual-pure-exit{
 }
 body.dual-pure-on .dual-pure-exit.show,
 body.dual-pure-on .dual-pure-exit:active{opacity:1}
+/* iPad 纯享：同样是全宽 16:9 大画框上下排列；进入后第一视角占满整行，向下滑看全局 */
+html.ipad-device body.dual-pure-on #viewDual{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html.ipad-device body.dual-pure-on #viewDual .dual-grid{display:flex;flex-direction:column;flex:none;height:auto;min-height:100%;grid-template-columns:none;grid-template-rows:none;gap:2px;align-content:flex-start;padding-bottom:env(safe-area-inset-bottom,0px)}
+html.ipad-device body.dual-pure-on #viewDual .dual-card{flex:none;width:100%;height:auto;min-height:0}
+html.ipad-device body.dual-pure-on #viewDual .dual-box{flex:none;width:100%;height:auto !important;min-height:0;aspect-ratio:16/9 !important}
+html.ipad-device body.dual-pure-on .dual-pure-exit{position:fixed;top:calc(var(--ipad-top-inset,env(safe-area-inset-top,0px)) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px)}
 /* 电脑端：点工作台里「纯享观看」进入同一套上下满屏布局；手机和 iPad 隐藏该按钮（iPad 自动进入） */
 .dual-pure-btn{border-color:rgba(242,193,90,.45);color:#f2c15a;background:rgba(242,193,90,.08)}
 .dual-pure-btn:hover{background:rgba(242,193,90,.16);border-color:rgba(242,193,90,.7)}
