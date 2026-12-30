@@ -807,6 +807,7 @@ function renderStage() {
     activeMediaId = images.length ? images[0].id : null;
   }
 
+  let imgNo = 0, vidNo = 0;
   m.media.forEach((mm) => {
     const chip = document.createElement('div');
     chip.className = 'media-chip' + (mm.id === activeMediaId ? ' active' : '');
@@ -822,7 +823,17 @@ function renderStage() {
       chip.appendChild(ic);
     }
     const nm = document.createElement('span');
-    nm.className = 'nm'; nm.textContent = mm.name; nm.title = mm.name;
+    nm.className = 'nm';
+    if (mm.kind === 'image') {
+      imgNo++;
+      nm.textContent = mm.id === activeMediaId ? '封面 · 截图' : ('截图 ' + imgNo);
+    } else if (mm.kind === 'video') {
+      vidNo++;
+      nm.textContent = '录屏 ' + vidNo;
+    } else {
+      nm.textContent = mm.name;
+    }
+    nm.title = mm.name;
     chip.appendChild(nm);
     chip.title = mm.kind === 'video' ? '视频：点击去「双视角」查看' : '封面图片';
     const x = document.createElement('button');
