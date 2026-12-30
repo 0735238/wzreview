@@ -1,5 +1,5 @@
 // 王者复盘 Service Worker：缓存应用壳，离线也能打开（页面缓存优先返回，后台更新）
-const CACHE = 'wz-review-v23';
+const CACHE = 'wz-review-v24';
 const ICONS = [
   './manifest.json',
   './icons/icon-180.png',
